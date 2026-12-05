@@ -62,7 +62,7 @@ bool Validaciones::cedulaValida(const char* cedula) {
     const char* digitos = cedula;
     const char prefijo = static_cast<char>(
         std::toupper(static_cast<unsigned char>(cedula[0])));
-    if ((prefijo == 'v' || prefijo == 'E') && cedula[1] == '-') {
+    if ((prefijo == 'V' || prefijo == 'E') && cedula[1] == '-') {
         digitos += 2;
     }
     if (*digitos == '\0') {
@@ -73,7 +73,7 @@ bool Validaciones::cedulaValida(const char* cedula) {
             return false;
         }
     }
-    return false;
+    return true;
 }
 
 bool Validaciones::fechaValida(const char* fecha) {
