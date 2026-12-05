@@ -4,7 +4,7 @@
 #include <cstddef>
 
 class Validaciones {
-public;
+public:
     Validaciones() = delete;
     Validaciones(const Validaciones&) = delete;
     Validaciones& operator=(const Validaciones&) = delete;
