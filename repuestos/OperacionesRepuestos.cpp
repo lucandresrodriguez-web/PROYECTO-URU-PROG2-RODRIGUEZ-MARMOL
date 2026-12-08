@@ -1,141 +1,324 @@
-#include "formato.hpp"
+#include "OperacionesRepuesto.hpp"
+#include "../utilidades/validaciones.hpp"
 
 #include <cctype>
-#include <cstdio>
+#include <cstddef>
 #include <cstring>
-#include <iomanip>
 
-bool Formatos::igualSinMayusculas(const char* a, const char* b) {
+namespace {
+
+bool mismoTextoCaseInsensitive(const char* a, const char* b) {
     if (a == nullptr || b == nullptr) {
         return false;
     }
-    while (*a != '\0' && *b != '\0') {
-        const unsigned char ca = static_cast<unsigned char>(*a);
-        const unsigned char cb = static_cast<unsigned char>(*b);
+    std::size_t i = 0;
+    while (a[i] != '\0' && b[i] != '\0') {
+        const unsigned char ca = static_cast<unsigned char>(a[i]);
+        const unsigned char cb = static_cast<unsigned char>(b[i]);
         if (std::toupper(ca) != std::toupper(cb)) {
             return false;
         }
-        ++a;
-        ++b;
+        ++i;
     }
-    return *a == '\0' && *b == '\0';
+    return a[i] == '\0' && b[i] == '\0';
 }
 
-bool Formatos::contieneSinMayusculas(const char* texto, const char* fragmento) {
-    if (texto == nullptr || fragmento == nullptr) {
-        return false;
+void asignarIdInternoRepuesto(Repuesto& r, int id) {
+    std::memcpy(&r, &id, sizeof(id));
+}
+
+} // namespace
+
+ResultadoPersistencia OperacionesRepuesto::inicializarArchivo(const char* rutaArchivo) {
+    return GestorArchivos::asegurarArchivoConHeader(rutaArchivo);
+}
+
+ResultadoPersistencia OperacionesRepuesto::registrarRepuesto(
+    const char* rutaArchivo,
+    Repuesto& repuesto,
+    int* idAsignado,
+    std::time_t ahora) {
+    if (rutaArchivo == nullptr || rutaArchivo[0] == '\0') {
+        return ResultadoPersistencia::ParametrosInvalidos;
     }
-    const std::size_t largoTexto = std::strlen(texto);
-    const std::size_t largoFragmento = std::strlen(fragmento);
-    if (largoFragmento == 0) {
-        return true;
+    if (!Validaciones::textoNoVacio(repuesto.getCodigo()) ||
+        !Validaciones::textoNoVacio(repuesto.getNombre()) ||
+        !Validaciones::textoNoVacio(repuesto.getMarca()) ||
+        repuesto.getPrecio() <= 0.0f ||
+        repuesto.getStock() < 0 ||
+        repuesto.getStockMinimo() < 0) {
+        return ResultadoPersistencia::ParametrosInvalidos;
     }
-    if (largoFragmento > largoTexto) {
-        return false;
+
+    ResultadoPersistencia initRes = inicializarArchivo(rutaArchivo);
+    if (initRes != ResultadoPersistencia::Correcto) {
+        return initRes;
     }
-    for (std::size_t inicio = 0; inicio + largoFragmento <= largoTexto; ++inicio) {
-        std::size_t j = 0;
-        while (j < largoFragmento &&
-               std::toupper(static_cast<unsigned char>(texto[inicio + j])) ==
-                   std::toupper(static_cast<unsigned char>(fragmento[j]))) {
-            ++j;
+
+    ArchivoHeader header{};
+    ResultadoPersistencia hdrRes = GestorArchivos::leerHeader<Repuesto>(rutaArchivo, header);
+    if (hdrRes != ResultadoPersistencia::Correcto) {
+        return hdrRes;
+    }
+
+    Repuesto existente{};
+    for (int i = 0; i < header.cantidadRegistros; ++i) {
+        ResultadoPersistencia readRes =
+            GestorArchivos::leerRegistroPorIndice<Repuesto>(rutaArchivo, i, existente);
+        if (readRes != ResultadoPersistencia::Correcto) {
+            return readRes;
         }
-        if (j == largoFragmento) {
-            return true;
+        if (!existente.isEliminado() &&
+            mismoTextoCaseInsensitive(existente.getCodigo(), repuesto.getCodigo())) {
+            return ResultadoPersistencia::ParametrosInvalidos;
         }
     }
-    return false;
+
+    const int idNuevo = header.proximoID;
+    asignarIdInternoRepuesto(repuesto, idNuevo);
+    if (ahora != static_cast<std::time_t>(-1)) {
+        repuesto.actualizarFechaUltimaModificacion(ahora);
+    }
+
+    const bool activoInicial = !repuesto.isEliminado();
+    ResultadoPersistencia anexRes =
+        GestorArchivos::anexarRegistro<Repuesto>(rutaArchivo, repuesto, activoInicial);
+    if (anexRes != ResultadoPersistencia::Correcto) {
+        return anexRes;
+    }
+
+    if (idAsignado != nullptr) {
+        *idAsignado = idNuevo;
+    }
+    return ResultadoPersistencia::Correcto;
 }
 
-void Formatos::convertirAMayusculas(char* texto) {
-    if (texto == nullptr) {
-        return;
+ResultadoPersistencia OperacionesRepuesto::buscarPorId(
+    const char* rutaArchivo,
+    int idRepuesto,
+    Repuesto& repuestoSalida,
+    int* indiceSalida) {
+    if (rutaArchivo == nullptr || rutaArchivo[0] == '\0' || idRepuesto <= 0) {
+        return ResultadoPersistencia::IdInvalido;
     }
-    for (std::size_t i = 0; texto[i] != '\0'; ++i) {
-        texto[i] = static_cast<char>(
-            std::toupper(static_cast<unsigned char>(texto[i])));
+
+    ArchivoHeader header{};
+    ResultadoPersistencia hdrRes = GestorArchivos::leerHeader<Repuesto>(rutaArchivo, header);
+    if (hdrRes != ResultadoPersistencia::Correcto) {
+        return hdrRes;
     }
+
+    const int indice = idRepuesto - 1;
+    if (indice < 0 || indice >= header.cantidadRegistros) {
+        return ResultadoPersistencia::IdInvalido;
+    }
+
+    Repuesto candidato{};
+    ResultadoPersistencia readRes =
+        GestorArchivos::leerRegistroPorIndice<Repuesto>(rutaArchivo, indice, candidato);
+    if (readRes != ResultadoPersistencia::Correcto) {
+        return readRes;
+    }
+    if (candidato.isEliminado() || candidato.getId() != idRepuesto) {
+        return ResultadoPersistencia::RegistroNoEncontrado;
+    }
+
+    repuestoSalida = candidato;
+    if (indiceSalida != nullptr) {
+        *indiceSalida = indice;
+    }
+    return ResultadoPersistencia::Correcto;
 }
 
-void Formatos::formatearFechaHora(std::time_t tiempo, char* destino, std::size_t capacidad) {
-    if (destino == nullptr || capacidad == 0) {
-        return;
+ResultadoPersistencia OperacionesRepuesto::buscarPorCodigo(
+    const char* rutaArchivo,
+    const char* codigo,
+    Repuesto& repuestoSalida,
+    int* indiceSalida) {
+    if (rutaArchivo == nullptr || rutaArchivo[0] == '\0') {
+        return ResultadoPersistencia::ParametrosInvalidos;
     }
-    destino[0] = '\0';
-    if (tiempo == static_cast<std::time_t>(-1)) {
-        return;
+    if (!Validaciones::textoNoVacio(codigo)) {
+        return ResultadoPersistencia::ParametrosInvalidos;
     }
-    std::tm fechaLocal{};
-#if defined(_WIN32)
-    if (localtime_s(&fechaLocal, &tiempo) != 0) {
-        return;
+
+    ArchivoHeader header{};
+    ResultadoPersistencia hdrRes = GestorArchivos::leerHeader<Repuesto>(rutaArchivo, header);
+    if (hdrRes != ResultadoPersistencia::Correcto) {
+        return hdrRes;
     }
-#else
-    if (std::localtime_r(&tiempo, &fechaLocal) == nullptr) {
-        return;
+
+    Repuesto candidato{};
+    for (int i = 0; i < header.cantidadRegistros; ++i) {
+        ResultadoPersistencia readRes =
+            GestorArchivos::leerRegistroPorIndice<Repuesto>(rutaArchivo, i, candidato);
+        if (readRes != ResultadoPersistencia::Correcto) {
+            return readRes;
+        }
+        if (!candidato.isEliminado() &&
+            mismoTextoCaseInsensitive(candidato.getCodigo(), codigo)) {
+            repuestoSalida = candidato;
+            if (indiceSalida != nullptr) {
+                *indiceSalida = i;
+            }
+            return ResultadoPersistencia::Correcto;
+        }
     }
-#endif
-    if (std::strftime(destino, capacidad, "%Y-%m-%d %H:%M:%S", &fechaLocal) == 0) {
-        destino[0] = '\0';
-    }
+
+    return ResultadoPersistencia::RegistroNoEncontrado;
 }
 
-void Formatos::formatearFechaCorta(std::time_t tiempo, char* destino, std::size_t capacidad) {
-    if (destino == nullptr || capacidad == 0) {
-        return;
+ResultadoPersistencia OperacionesRepuesto::listarRepuestos(
+    const char* rutaArchivo,
+    std::vector<Repuesto>& repuestosSalida,
+    bool soloActivos) {
+    repuestosSalida.clear();
+    if (rutaArchivo == nullptr || rutaArchivo[0] == '\0') {
+        return ResultadoPersistencia::ParametrosInvalidos;
     }
-    destino[0] = '\0';
-    if (tiempo == static_cast<std::time_t>(-1)) {
-        return;
+
+    ArchivoHeader header{};
+    ResultadoPersistencia hdrRes = GestorArchivos::leerHeader<Repuesto>(rutaArchivo, header);
+    if (hdrRes != ResultadoPersistencia::Correcto) {
+        return hdrRes;
     }
-    std::tm fechaLocal{};
-#if defined(_WIN32)
-    if (localtime_s(&fechaLocal, &tiempo) != 0) {
-        return;
+
+    repuestosSalida.reserve(static_cast<std::size_t>(
+        soloActivos ? header.registrosActivos : header.cantidadRegistros));
+
+    Repuesto actual{};
+    for (int i = 0; i < header.cantidadRegistros; ++i) {
+        ResultadoPersistencia readRes =
+            GestorArchivos::leerRegistroPorIndice<Repuesto>(rutaArchivo, i, actual);
+        if (readRes != ResultadoPersistencia::Correcto) {
+            return readRes;
+        }
+        if (!soloActivos || !actual.isEliminado()) {
+            repuestosSalida.push_back(actual);
+        }
     }
-#else
-    if (std::localtime_r(&tiempo, &fechaLocal) == nullptr) {
-        return;
-    }
-#endif
-    if (std::strftime(destino, capacidad, "%Y-%m-%d", &fechaLocal) == 0) {
-        destino[0] = '\0';
-    }
+
+    return ResultadoPersistencia::Correcto;
 }
 
-void Formatos::imprimirColumna(std::ostream& out, const char* texto, int ancho) {
-    if (ancho <= 0) {
-        return;
+ResultadoPersistencia OperacionesRepuesto::actualizarRepuesto(
+    const char* rutaArchivo,
+    int idRepuesto,
+    const Repuesto& datosActualizados,
+    std::time_t ahora) {
+    if (rutaArchivo == nullptr || rutaArchivo[0] == '\0' || idRepuesto <= 0) {
+        return ResultadoPersistencia::IdInvalido;
     }
-    const char* seguro = (texto != nullptr) ? texto : "";
-    out << std::left << std::setw(ancho) << seguro;
+    if (!Validaciones::textoNoVacio(datosActualizados.getCodigo()) ||
+        !Validaciones::textoNoVacio(datosActualizados.getNombre()) ||
+        !Validaciones::textoNoVacio(datosActualizados.getMarca()) ||
+        datosActualizados.getPrecio() <= 0.0f ||
+        datosActualizados.getStock() < 0 ||
+        datosActualizados.getStockMinimo() < 0) {
+        return ResultadoPersistencia::ParametrosInvalidos;
+    }
+
+    Repuesto actual{};
+    int indice = -1;
+    ResultadoPersistencia findRes =
+        buscarPorId(rutaArchivo, idRepuesto, actual, &indice);
+    if (findRes != ResultadoPersistencia::Correcto) {
+        return findRes;
+    }
+
+    ArchivoHeader header{};
+    ResultadoPersistencia hdrRes = GestorArchivos::leerHeader<Repuesto>(rutaArchivo, header);
+    if (hdrRes != ResultadoPersistencia::Correcto) {
+        return hdrRes;
+    }
+
+    Repuesto otro{};
+    for (int i = 0; i < header.cantidadRegistros; ++i) {
+        if (i == indice) {
+            continue;
+        }
+        ResultadoPersistencia readRes =
+            GestorArchivos::leerRegistroPorIndice<Repuesto>(rutaArchivo, i, otro);
+        if (readRes != ResultadoPersistencia::Correcto) {
+            return readRes;
+        }
+        if (!otro.isEliminado() &&
+            mismoTextoCaseInsensitive(otro.getCodigo(), datosActualizados.getCodigo())) {
+            return ResultadoPersistencia::ParametrosInvalidos;
+        }
+    }
+
+    const bool estabaActivo = !actual.isEliminado();
+    Repuesto aGuardar = datosActualizados;
+    asignarIdInternoRepuesto(aGuardar, idRepuesto);
+    if (ahora != static_cast<std::time_t>(-1)) {
+        aGuardar.actualizarFechaUltimaModificacion(ahora);
+    }
+    const bool quedaActivo = !aGuardar.isEliminado();
+
+    int deltaActivos = 0;
+    if (estabaActivo && !quedaActivo) {
+        deltaActivos = -1;
+    } else if (!estabaActivo && quedaActivo) {
+        deltaActivos = 1;
+    }
+
+    return GestorArchivos::sobrescribirRegistroPorIndice<Repuesto>(
+        rutaArchivo, indice, aGuardar, deltaActivos);
 }
 
-void Formatos::imprimirColumnaEntero(std::ostream& out, int valor, int ancho) {
-    if (ancho <= 0) {
-        return;
+ResultadoPersistencia OperacionesRepuesto::ajustarStockPorId(
+    const char* rutaArchivo,
+    int idRepuesto,
+    int deltaStock,
+    std::time_t ahora) {
+    if (deltaStock == 0) {
+        return ResultadoPersistencia::ParametrosInvalidos;
     }
-    out << std::left << std::setw(ancho) << valor;
+
+    Repuesto actual{};
+    int indice = -1;
+    ResultadoPersistencia findRes =
+        buscarPorId(rutaArchivo, idRepuesto, actual, &indice);
+    if (findRes != ResultadoPersistencia::Correcto) {
+        return findRes;
+    }
+
+    bool okStock = false;
+    if (deltaStock > 0) {
+        okStock = actual.agregarStock(deltaStock);
+    } else {
+        okStock = actual.quitarStock(-deltaStock);
+    }
+    if (!okStock) {
+        return ResultadoPersistencia::ParametrosInvalidos;
+    }
+
+    if (ahora != static_cast<std::time_t>(-1)) {
+        actual.actualizarFechaUltimaModificacion(ahora);
+    }
+
+    return GestorArchivos::sobrescribirRegistroPorIndice<Repuesto>(
+        rutaArchivo, indice, actual, 0);
 }
 
-void Formatos::imprimirColumnaDecimal(
-    std::ostream& out, double valor, int ancho, int decimales) {
-    if (ancho <= 0) {
-        return;
+ResultadoPersistencia OperacionesRepuesto::eliminarLogicoPorId(
+    const char* rutaArchivo,
+    int idRepuesto,
+    std::time_t ahora) {
+    Repuesto actual{};
+    int indice = -1;
+    ResultadoPersistencia findRes =
+        buscarPorId(rutaArchivo, idRepuesto, actual, &indice);
+    if (findRes != ResultadoPersistencia::Correcto) {
+        return findRes;
     }
-    const int dec = (decimales >= 0) ? decimales : 2;
-    out << std::left << std::setw(ancho) << std::fixed << std::setprecision(dec)
-        << valor;
-}
 
-void Formatos::imprimirSeparador(std::ostream& out, int anchoTotal, char caracter) {
-    if (anchoTotal <= 0) {
-        return;
+    actual.marcarEliminado();
+    if (ahora != static_cast<std::time_t>(-1)) {
+        actual.actualizarFechaUltimaModificacion(ahora);
     }
-    const char relleno =
-        (std::iscntrl(static_cast<unsigned char>(caracter)) == 0) ? caracter : '-';
-    for (int i = 0; i < anchoTotal; ++i) {
-        out << relleno;
-    }
-    out << '\n';
+
+    return GestorArchivos::sobrescribirRegistroPorIndice<Repuesto>(
+        rutaArchivo, indice, actual, -1);
 }
