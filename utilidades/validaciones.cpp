@@ -9,26 +9,28 @@ bool Validaciones::textoNoVacio(const char* texto) {
     if (texto == nullptr) {
         return false;
     }
-    for (size_t i = 0; texto[i] != '\0'; ++i) {
-        if (std::iscntrl(static_cast<unsigned char>(texto[i]))) {
+    bool tieneVisible = false;
+    for (std::size_t i = 0; texto[i] != '\0'; ++i) {
+        const unsigned char c = static_cast<unsigned char>(texto[i]);
+        if (std::iscntrl(c)) {
             return false;
         }
-        if (!std::isspace(static_cast<unsigned char>(texto[i]))) {
-            return true;
+        if (!std::isspace(c)) {
+            tieneVisible = true;
         }
     }
-    return false;
+    return tieneVisible;
 }
 
 bool Validaciones::placaValida(const char* placa) {
-    if (placa ==  nullptr) {
+    if (placa == nullptr) {
         return false;
     }
-    const size_t largo = std::strlen(placa);
+    const std::size_t largo = std::strlen(placa);
     if (largo < 6 || largo > 7) {
         return false;
     }
-    for (size_t i = 0; i < largo; ++i) {
+    for (std::size_t i = 0; i < largo; ++i) {
         if (!std::isalnum(static_cast<unsigned char>(placa[i]))) {
             return false;
         }
@@ -41,7 +43,7 @@ bool Validaciones::telefonoValido(const char* telefono) {
         return false;
     }
     int digitos = 0;
-    for (size_t i = 0; telefono[i] != '\0'; ++i) {
+    for (std::size_t i = 0; telefono[i] != '\0'; ++i) {
         const unsigned char caracter = static_cast<unsigned char>(telefono[i]);
         if (std::isdigit(caracter)) {
             ++digitos;
@@ -49,7 +51,6 @@ bool Validaciones::telefonoValido(const char* telefono) {
                    telefono[i] != '(' && telefono[i] != ')' &&
                    !std::isspace(caracter)) {
             return false;
-
         }
     }
     return digitos >= 7 && digitos <= 15;
