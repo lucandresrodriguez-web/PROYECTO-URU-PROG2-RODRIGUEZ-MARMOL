@@ -348,6 +348,177 @@ static ResultadoArchivoDetalles calcularTotalOrden(
 
 ### 6. Utilidades
 
+#### Clase `formato.hpp y cpp`
+
+```cpp
+ static bool contieneSinMayusculas(const char* texto, const char* fragmento);
+    static bool igualSinMayusculas(const char* a, const char* b);
+    static void convertirAMayusculas(char* texto);
+
+    static void formatearFechaHora(std::time_t tiempo, char* destino, std::size_t capacidad);
+    static void formatearFechaCorta(std::time_t tiempo, char* destino, std::size_t capacidad);
+
+    static void imprimirColumna(std::ostream& out, const char* texto, int ancho);
+    static void imprimirColumnaEntera(std::ostream& out, int valor, int ancho);
+    static void imprimirColumnaDecimal(std::ostream& out, double valor, int ancho, int decimales = 2);
+    static void imprimirSeparador(std::ostream& out, int anchoTotal, char caracter = '-');
+```
+
+#### Clase `validaciones.hpp y cpp`
+```cpp
+static bool textoNoVacio(const char* texto);
+     static bool placaValida(const char* placa);
+     static bool telefonoValido(const char* telefono);
+     static bool cedulaValida(const char* cedula);
+     static bool fechaValida(const char* fecha);
+
+    static bool enteroEnRango(int valor, int minimo, int maximo);
+    static bool decimalEnRango(double valor, double minimo, double maximo);
+```
+
 ### 7. Persistencia
 
+#### Constantes, estructuras y enumeracion (`Persistenica.hpp`)
+```cpp
+onstexpr int VERSION_ARCHIVO_BINARIO = 1;
+
+struct ArchivoHeader {
+    int cantidadRegistros;
+    int proximoID;
+    int registrosActivos;
+    int version;
+};
+
+enum class ResultadoPersistencia {
+    Correcto,
+    ArchivoNoDisponible,
+    EncabezadoInvalido,
+    IdInvalido,
+    ParametrosInvalidos,
+    RegistroInconsistente,
+    RegistroNoEncontrado,
+    ErrorLectura,
+    ErrorEscritura
+};
+```
+
+#### Clase `GestorArchivos` (`Persistencia.hpp`)
+```cpp
+static bool headerValido(const ArchivoHeader& header);
+
+template <typename Registro>
+static ResultadoPersistencia leerHeader(const char* ruta, ArchivoHeader& header);
+
+static ResultadoPersistencia escribirHeader(const char* ruta, const ArchivoHeader& header);
+
+static ResultadoPersistencia asegurarArchivoConHeader(const char* ruta);
+
+template <typename Registro>
+static ResultadoPersistencia leerRegistroPorIndice(
+    const char* ruta, int indiceBaseCero, Registro& registro);
+
+template <typename Registro>
+static ResultadoPersistencia anexarRegistro(
+    const char* ruta, Registro& registro, bool activoInicial = true);
+
+template <typename Registro>
+static ResultadoPersistencia sobrescribirRegistroPorIndice(
+    const char* ruta, int indiceBaseCero, const Registro& registro, int deltaActivos = 0);
+
+template <typename Registro>
+static ResultadoPersistencia leerRegistroUnico(const char* ruta, Registro& registro);
+
+template <typename Registro>
+static ResultadoPersistencia escribirRegistroUnico(const char* ruta, const Registro& registro);
+```
+
 ### 8. Taller
+
+#### Clase `taller.hpp y cpp`
+```cpp
+Taller();
+    Taller(const char* nombreArg,
+           const char* rifArg,
+           const char* direccionArg,
+           const char* telefonoArg);
+
+    const char* getNombre() const;
+    const char* getRif() const;
+    const char* getDireccion() const;
+    const char* getTelefono() const;
+    std::time_t getFechaCreacion() const;
+    std::time_t getFechaUltimaModificacion() const;
+
+    bool setNombre(const char* valor);
+    bool setRif(const char* valor);
+    bool setDireccion(const char* valor);
+    bool setTelefono(const char* valor);
+
+    void establecerFechasCreacionModificacion(std::time_t creacion, std::time_t modificacion);
+    void actualizarFechaModificacion(std::time_t fecha);
+
+    bool estaCompleto() const;
+
+    static constexpr std::size_t tamanioBytes() 
+```
+
+#### Clase `OperacionesTaller.hpp y cpp`
+```cpp
+    static ResultadoPersistencia cargarTaller(
+        const char* rutaArchivo,
+        Taller& tallerSalida);
+
+    static ResultadoPersistencia guardarTaller(
+        const char* rutaArchivo,
+        const Taller& datosTaller,
+        std::time_t ahora = std::time(nullptr));
+    
+    static ResultadoPersistencia inicializarSiNoExiste (
+        const char* rutaArchivo,
+        const Taller& tallerInicial,
+        std::time_t ahora = std::time(nullptr));
+```
+
+## La interfaz minima que exige `GestorArchivos` a todo T, y porque cada metodo es necesario
+
+## Donde viven las reglas de las lineas de la orden y porque?
+
+Las reglas de las líneas de una orden (acumular unidades al repetir un repuesto, quitar una línea, respetar límites de consulta y capacidad, calcular el total con el `precioUnitario` histórico guardado en el detalle y restituir el stock al quitar o anular) viven en un único lugar: la clase **`OperacionesOrdenes`** (`ordenes/OperacionesOrdenes.hpp` y `ordenes/OperacionesOrdenes.cpp`), mientras `OrdenesModelos.hpp` define las estructuras `OrdenServicio` y `DetalleArchivo`.
+Esto se debe a que los detalles no estan integrados dentro del registro de la orden, sino almacenados en un archivo binario aparte (`detalles.bin`) vinculados por `idOrden`, y cada regla exige coordinar en conjunto el estado de la orden, los registros de detalle y el inventario/precios del catálogo de repuestos Centralizarlo en `OperacionesOrdenes` evita duplicar lógica, mantiene un solo punto de verdad y conserva `OrdenServicio` y `DetalleArchivo` como estructuras `trivially_copyable` de tamaño fijo para su persistencia binaria.
+
+## Resultado de la regresion del Caso de Uso 2 y justificacion de cada diferencia 
+
+## Preguntas de analisis
+
+### 1) Porque los metodos template deben implementarse en el `.hpp`? Muevan uno a un .cpp, compilen y expliquen el error obtenido:
+
+### 2) Ademas del `std::string` del Caso del Uso 4, encuentren otros dos cambios en una clase de entidad que hagan fallar el `static_assert` de trivialmente copiable. Que pasaria a `read/write` si esos cambios se permitieran?
+
+### 3) La regla "placa unica entre los vehiculos activos" no puede implementarse en el setter de `Vehiculo`. Porque? Donde la ubicaron?
+
+La regla de **placa única entre los vehículos activos** no se encuentra en el setter de `Vehiculo` porque validar unicidad exige consultar todo el conjunto de registros almacenados (el archivo binario de vehículos y su `ArchivoHeader`) para verificar si ya existe otro vehículo activo con esa placa y conocer su estado de actividad, mientras que un setter solo opera sobre los datos locales de una única instancia `Vehiculo` y la cadena que recibe como argumento; además, mantener `Vehiculo` como un modelo de datos `trivially_copyable` sin acoplarlo a E/S de archivos respeta la separación de responsabilidades del sistema. 
+Por ello, la regla se ubicó en **`OperacionesVehiculo`** (`vehiculos/OperacionesVehiculos.cpp`), tanto en `registrarVehiculo` como en `actualizarVehiculo` (excluyendo el propio índice del vehículo editado), leyendo los registros a través de `GestorArchivos` para comparar placas sin distinguir mayúsculas o minúsculas antes de persistir.
+
+## Observaciones finales:
+
+Este proyecto demuestra el uso y aplicacion de:
+- Convertir estructuras en clases con encapsulamiento real.
+- Asignar cada responsabilidad del sistema a la clase o módulo correcto.
+- Eliminar la duplicación de la persistencia con templates.
+- Separar declaraciones ( .hpp ) de implementaciones ( .cpp ) y organizar el proyecto por dominio.
+- Compilar un proyecto multiarchivo con Makefile.
+- Preservar la compatibilidad binaria con los datos del Proyecto 2 y comprender qué la pone en riesgo.
+
+## Licencia:
+
+Este proyecto fue desarrollado con fines académicos.
+
+UNIVERSIDAD RAFAEL URDANETA
+
+LABORATORIO DE PROGAMACION II 
+
+SECCION A
+
+PROFESOR: VICTOR KNEIDER
+
+FECHA DE ENTREGA:
