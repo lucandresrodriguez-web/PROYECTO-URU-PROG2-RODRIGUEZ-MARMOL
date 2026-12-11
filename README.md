@@ -360,6 +360,8 @@ static ResultadoArchivoDetalles listarDetalles(
 static ResultadoArchivoDetalles actualizarHeaderDetalles(const ArchivoHeader& header);
 static ResultadoArchivoDetalles crearDetalleArchivo(DetalleArchivo& detalle);
 static ResultadoArchivoDetalles leerDetallePorID(int id, DetalleArchivo& detalle);
+static ResultadoArchivoDetalles listarDetallesDeOrden(
+    int idOrden, std::vector<DetalleArchivo>& resultados);
 static ResultadoArchivoDetalles buscarDetallesDeOrden(
     int idOrden,
     DetalleArchivo* resultados,
@@ -400,6 +402,7 @@ static ResultadoArchivoDetalles calcularTotalOrden(
 
 ### 5. Interfaz
 
+<<<<<<< HEAD
 #### Clase `interfaz.hpp y cpp`
 ```cpp
 static bool capturarDatosTaller(
@@ -420,6 +423,23 @@ static void menuRepuestos(SistemaTaller* sistema);
 static void menuOrdenes(SistemaTaller* sistema);
 static void menuReportes(SistemaTaller* sistema);
 static void menuMantenimiento(SistemaTaller* sistema);
+=======
+La clase `Interfaz` concentra la captura inicial del taller y la navegacion de los
+menus de vehiculos, mecanicos, repuestos, ordenes, reportes y mantenimiento.
+Sus pantallas llaman a las clases `Operaciones*` para leer o modificar datos; no
+implementan persistencia binaria directamente. `main.cpp` carga el taller y
+delega el ciclo principal a `Interfaz::iniciar`.
+
+La API publica de navegacion es:
+
+```cpp
+static bool capturarDatosTaller(
+    char* nombre, std::size_t capacidadNombre,
+    char* rif, std::size_t capacidadRif,
+    char* direccion, std::size_t capacidadDireccion,
+    char* telefono, std::size_t capacidadTelefono);
+static void iniciar(SistemaTaller* sistema, const char* nombreTaller);
+>>>>>>> a69ac67459e107bf57eaedb5dff0a21615efd5fb
 ```
 
 ### 6. Utilidades
