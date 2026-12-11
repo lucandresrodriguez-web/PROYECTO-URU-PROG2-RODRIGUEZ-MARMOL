@@ -55,6 +55,7 @@ SistemaTaller/
 │   ├── vehiculos.cpp
 │   ├── OperacionesVehiculos.hpp
 │   └── OperacionesVehiculos.cpp
+├── README.md              # Arquitectura, pruebas y preguntas de analisis
 ├── main.cpp               # Punto de entrada, inicialización y coordinación del flujo
 └── Makefile               # Reglas de compilación y enlazado modular
 ```
@@ -402,28 +403,6 @@ static ResultadoArchivoDetalles calcularTotalOrden(
 
 ### 5. Interfaz
 
-<<<<<<< HEAD
-#### Clase `interfaz.hpp y cpp`
-```cpp
-static bool capturarDatosTaller(
-    char* nombre,
-    std::size_t capacidadNombre,
-    char* rif,
-    std::size_t capacidadRif,
-    char* direccion,
-    std::size_t capacidadDireccion,
-    char* telefono,
-    std::size_t capacidadTelefono);
-
-static void iniciar(SistemaTaller* sistema, const char* nombreTaller);
-
-static void menuVehiculos(SistemaTaller* sistema);
-static void menuMecanicos(SistemaTaller* sistema);
-static void menuRepuestos(SistemaTaller* sistema);
-static void menuOrdenes(SistemaTaller* sistema);
-static void menuReportes(SistemaTaller* sistema);
-static void menuMantenimiento(SistemaTaller* sistema);
-=======
 La clase `Interfaz` concentra la captura inicial del taller y la navegacion de los
 menus de vehiculos, mecanicos, repuestos, ordenes, reportes y mantenimiento.
 Sus pantallas llaman a las clases `Operaciones*` para leer o modificar datos; no
@@ -439,7 +418,6 @@ static bool capturarDatosTaller(
     char* direccion, std::size_t capacidadDireccion,
     char* telefono, std::size_t capacidadTelefono);
 static void iniciar(SistemaTaller* sistema, const char* nombreTaller);
->>>>>>> a69ac67459e107bf57eaedb5dff0a21615efd5fb
 ```
 
 ### 6. Utilidades
@@ -599,15 +577,105 @@ Taller();
 Las reglas de las líneas de una orden (acumular unidades al repetir un repuesto, quitar una línea, respetar límites de consulta y capacidad, calcular el total con el `precioUnitario` histórico guardado en el detalle y restituir el stock al quitar o anular) viven en un único lugar: la clase **`OperacionesOrdenes`** (`ordenes/OperacionesOrdenes.hpp` y `ordenes/OperacionesOrdenes.cpp`), mientras `OrdenesModelos.hpp` define las estructuras `OrdenServicio` y `DetalleArchivo`.
 Esto se debe a que los detalles no estan integrados dentro del registro de la orden, sino almacenados en un archivo binario aparte (`detalles.bin`) vinculados por `idOrden`, y cada regla exige coordinar en conjunto el estado de la orden, los registros de detalle y el inventario/precios del catálogo de repuestos Centralizarlo en `OperacionesOrdenes` evita duplicar lógica, mantiene un solo punto de verdad y conserva `OrdenServicio` y `DetalleArchivo` como estructuras `trivially_copyable` de tamaño fijo para su persistencia binaria.
 
-## Resultado de la regresion del Caso de Uso 2 y justificacion de cada diferencia 
+## Resultados de los casos de uso
+
+### Caso 1: compatibilidad con los archivos binarios
+
+Se ejecuto el programa en una copia temporal de `datos/`, sin modificar los
+archivos versionados. El sistema los abrio sin conversion y mostro 8 vehiculos,
+3 mecanicos activos (4 registros, uno eliminado), 12 repuestos y 10 ordenes.
+El detalle de la orden #1 conserva sus cinco lineas, precios historicos y total
+de $144.
+
+### Caso 2: regresion contra el Proyecto 2
+
+Se tomo la secuencia de `Proyecto/pruebas/entrada.txt` y se repitieron en P3 las
+mismas operaciones: registrar y buscar el vehiculo, registrar mecanico y
+repuesto, abrir/cerrar la orden, agregar el repuesto, consultar el detalle y
+mostrar la lista general. En ambos resultados coinciden los datos del vehiculo,
+del mecanico, del repuesto, la cantidad utilizada (2), el stock restante (8) y
+el total de la orden ($81).
+
+La entrada original no se puede reproducir literalmente en P3 porque cambiaron
+los menus y P3 pausa tras cada operacion; por eso se preparo una entrada
+equivalente con la misma secuencia funcional y las pausas requeridas. Las
+diferencias visibles justificadas son:
+
+1. Los nombres, opciones y orden de los menus cambiaron al reorganizar la
+   interfaz; por lo tanto, la transcripcion completa de consola no es identica.
+2. P3 confirma cada escritura y requiere Enter para continuar; la entrada P2 no
+   incluye esas respuestas/pausas.
+3. La presentacion del detalle cambio de `TOTAL A PAGAR: $81` a `Total: $81`.
+   Los importes, lineas, cantidades y stock final coinciden.
+4. Las fechas generadas durante el registro son las de cada ejecucion, por lo
+   que pueden diferir entre P2 y P3.
+5. P3 exige al menos tres digitos para el RIF y el telefono del taller; se
+   ajusto esta validacion para aceptar los datos historicos de la prueba
+   (`V-123` y `555`), que el Proyecto 2 aceptaba.
+
+La salida completa de ambas versiones, la entrada equivalente de P3 y el
+resultado comparativo estan en `pruebas/caso2_*` y `pruebas/diff_caso2.txt`.
+
+### Caso 3: setters que protegen el objeto
+
+Al intentar establecer el anio del vehiculo en 1900, el setter rechazo el
+cambio y el objeto conservo el anio anterior (2018). Al intentar registrar un
+repuesto con precio cero, la operacion fue rechazada y no se anexo ningun
+registro al archivo. La prueba reproducible esta en
+`pruebas/caso3_setters.cpp`; sus resultados estan en
+`pruebas/caso3_salida.txt`.
+
+### Caso 4: proteccion de la compatibilidad binaria
+
+Al agregar temporalmente un atributo `std::string` a una entidad, la
+compilacion fallo en el `static_assert` de `std::is_trivially_copyable`.
+Tambien fallo la comprobacion de `sizeof`, porque el atributo cambia el tamano
+de `Vehiculo`. El cambio se revirtio despues de la prueba. El diagnostico esta en
+`pruebas/caso4_static_assert.txt`.
+
+### Caso 5: compilacion incremental
+
+`mingw32-make clean` seguido de `mingw32-make` compilo el proyecto. Al cambiar
+unicamente `repuestos/repuestos.cpp`, `make` recompilo ese modulo y volvio a
+enlazar el ejecutable, sin recompilar los demas fuentes.
+La salida de la compilacion incremental esta en
+`pruebas/caso5_incremental.txt`.
+
+### Caso 6: utilidades no instanciables
+
+La declaracion temporal `Validaciones v;` produjo un error de compilacion
+porque el constructor de la clase esta eliminado. El caso de compilacion y el
+diagnostico estan en `pruebas/caso6_validaciones.cpp` y
+`pruebas/caso6_error.txt`.
 
 ## Preguntas de analisis
 
-### 1) Porque los metodos template deben implementarse en el `.hpp`? Muevan uno a un .cpp, compilen y expliquen el error obtenido:
+### 1) Por que los metodos template deben implementarse en el `.hpp`?
 
-### 2) Ademas del `std::string` del Caso del Uso 4, encuentren otros dos cambios en una clase de entidad que hagan fallar el `static_assert` de trivialmente copiable. Que pasaria a `read/write` si esos cambios se permitieran?
+El compilador genera una especializacion de una plantilla cuando encuentra una
+instanciacion concreta. Para hacerlo necesita ver tanto la declaracion como la
+definicion. Si la definicion queda en un `.cpp` separado, otro archivo puede
+compilar la llamada sin generar esa especializacion y el enlazador termina con
+una referencia indefinida (`undefined reference`). Por eso las definiciones de
+`GestorArchivos` estan disponibles desde `Persistencia.hpp`. La prueba temporal
+de mover una plantilla a un `.cpp` produjo ese error de enlazado; los
+experimentos estan registrados en
+`pruebas/analisis_templates_y_static_assert.txt`.
 
-### 3) La regla "placa unica entre los vehiculos activos" no puede implementarse en el setter de `Vehiculo`. Porque? Donde la ubicaron?
+### 2) Que otros cambios hacen fallar el `static_assert` de trivialmente copiable?
+
+Dos cambios probados en una entidad son agregarle un destructor definido por el
+usuario (aunque este vacio) y agregarle un miembro `std::vector<int>`. Ambos
+hacen que el tipo deje de ser trivialmente copiable y activan el `static_assert`.
+Si se permitiera escribir esos objetos byte a byte, `write` guardaria estados
+internos como punteros y metadatos de memoria dinamica, no los elementos de forma
+portable. `read` no reconstruiria correctamente esos recursos: podria generar
+memoria invalida, doble liberacion o corrupcion. El destructor definido tambien
+rompe la garantia requerida por la persistencia directa. Los dos experimentos
+de compilacion estan registrados en
+`pruebas/analisis_templates_y_static_assert.txt`.
+
+### 3) Por que la unicidad de placa no se valida en el setter de `Vehiculo`?
 
 La regla de **placa única entre los vehículos activos** no se encuentra en el setter de `Vehiculo` porque validar unicidad exige consultar todo el conjunto de registros almacenados (el archivo binario de vehículos y su `ArchivoHeader`) para verificar si ya existe otro vehículo activo con esa placa y conocer su estado de actividad, mientras que un setter solo opera sobre los datos locales de una única instancia `Vehiculo` y la cadena que recibe como argumento; además, mantener `Vehiculo` como un modelo de datos `trivially_copyable` sin acoplarlo a E/S de archivos respeta la separación de responsabilidades del sistema. 
 Por ello, la regla se ubicó en **`OperacionesVehiculo`** (`vehiculos/OperacionesVehiculos.cpp`), tanto en `registrarVehiculo` como en `actualizarVehiculo` (excluyendo el propio índice del vehículo editado), leyendo los registros a través de `GestorArchivos` para comparar placas sin distinguir mayúsculas o minúsculas antes de persistir.

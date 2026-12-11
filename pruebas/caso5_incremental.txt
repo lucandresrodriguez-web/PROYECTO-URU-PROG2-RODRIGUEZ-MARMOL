@@ -1,0 +1,10 @@
+﻿Caso 5: compilacion incremental
+mingw32-make clean: exit 0
+mingw32-make inicial: exit 0
+mingw32-make tras cambiar unicamente repuestos/repuestos.cpp: exit 0
+Unidades compiladas: 1
+Enlace ejecutable: 1
+Resultado esperado: True
+
+g++ -std=c++17 -Wall -Wextra -Wno-class-memaccess -I. -MMD -MP -c repuestos/repuestos.cpp -o build/repuestos/repuestos.o
+g++ -std=c++17 -Wall -Wextra -Wno-class-memaccess -I. -o sistema_taller.exe build/main.o build/interfaz/interfaz.o build/mecanicos/mecanicos.o build/mecanicos/OperacionesMecanicos.o build/ordenes/OperacionesOrdenes.o build/repuestos/repuestos.o build/repuestos/OperacionesRepuestos.o build/taller/taller.o build/taller/OperacionesTaller.o build/utilidades/formato.o build/utilidades/validaciones.o build/vehiculos/vehiculos.o build/vehiculos/OperacionesVehiculos.o

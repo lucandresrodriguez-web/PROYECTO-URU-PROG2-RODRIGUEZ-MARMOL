@@ -1,0 +1,271 @@
+
+[!] Primer arranque detectado. Ingrese los datos del taller:
+Nombre del taller: RIF: Direccion: Telefono: [OK] Archivo taller.bin creado exitosamente.
+[!] Registre al menos un vehiculo, mecanico y repuesto activo para habilitar Ordenes de servicio.
+
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+5. Reportes
+6. Mantenimiento
+0. Salir
+Opcion: 
+--- VEHICULOS ---
+1. Registrar
+0. Volver
+Opcion: Placa: Marca: Modelo: Anio: Kilometraje: Nombre del propietario: Cedula del propietario: Telefono del propietario: Registrar vehiculo (S/N): [OK] registrar el vehiculo correctamente.
+
+Presione Enter para volver al menu...
+
+--- VEHICULOS ---
+1. Registrar
+2. Buscar
+3. Actualizar
+4. Eliminar
+5. Listar
+0. Volver
+Opcion: Placa del vehiculo: 
+ID: 1
+Placa: ABC123
+Marca: Toyota
+Modelo: Corolla
+Anio: 2020
+Kilometraje: 12000
+Propietario: Juan Perez
+Cedula: V-12345
+Telefono: 04141234567
+Fecha de registro: 2026-12-11
+
+Presione Enter para volver al menu...
+
+--- VEHICULOS ---
+1. Registrar
+2. Buscar
+3. Actualizar
+4. Eliminar
+5. Listar
+0. Volver
+Opcion: [!] Registre al menos un vehiculo, mecanico y repuesto activo para habilitar Ordenes de servicio.
+
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+5. Reportes
+6. Mantenimiento
+0. Salir
+Opcion: 
+--- MECANICOS ---
+1. Registrar
+0. Volver
+Opcion: Nombre: Cedula: Especialidad: Registrar mecanico (S/N): [OK] registrar el mecanico correctamente.
+
+Presione Enter para volver al menu...
+
+--- MECANICOS ---
+1. Registrar
+2. Listar
+3. Eliminar
+0. Volver
+Opcion: [!] Registre al menos un vehiculo, mecanico y repuesto activo para habilitar Ordenes de servicio.
+
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+5. Reportes
+6. Mantenimiento
+0. Salir
+Opcion: 
+--- REPUESTOS ---
+1. Registrar
+0. Volver
+Opcion: Codigo: Nombre: Marca: Precio: Stock inicial: Stock minimo: Registrar repuesto (S/N): [OK] registrar el repuesto correctamente.
+
+Presione Enter para volver al menu...
+
+--- REPUESTOS ---
+1. Registrar
+2. Buscar
+3. Entrada de mercancia
+4. Cambiar precio
+5. Eliminar
+6. Listar
+0. Volver
+Opcion: 
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Reportes
+6. Mantenimiento
+0. Salir
+Opcion: 
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+0. Volver
+Opcion: 
+--- ABRIR NUEVA ORDEN DE SERVICIO ---
+ID del vehiculo (0 para volver): ID del mecanico (0 para volver): Descripcion de la falla (0 para volver): Kilometraje de ingreso (0 para volver): Abrir orden (S/N): [OK] Orden abierta con ID 1.
+
+Presione Enter para volver al menu...
+
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+--- AGREGAR REPUESTO A ORDEN ---
+ID de la orden (0 para volver): ID del repuesto (0 para volver): Cantidad (0 para volver): Agregar repuesto a la orden (S/N): [OK] Repuesto agregado a la orden.
+
+Presione Enter para volver al menu...
+
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+--- CERRAR ORDEN DE SERVICIO ---
+ID de la orden (0 para volver): Costo de mano de obra: Cerrar orden (S/N): [OK] Orden cerrada correctamente.
+
+Presione Enter para volver al menu...
+
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+--- CONSULTAR DETALLE DE ORDEN ---
+ID de la orden (0 para volver): 
+----------------------------------------
+ORDEN DE SERVICIO #1
+Estado: Cerrada
+Fecha de apertura: 2026-12-11
+Fecha de cierre: 2026-12-11
+Kilometraje de ingreso: 12000
+Falla reportada: Mantenimiento
+Vehiculo: ABC123 - Toyota Corolla (2020), propietario: Juan Perez
+Mecanico: Ana Mecanica (MOTOR)
+Repuestos utilizados: 1
+  - Filtro de aceite x2 ($15.5 c/u)
+Mano de obra: $50
+Total: $81
+----------------------------------------
+
+Presione Enter para volver al menu...
+
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Reportes
+6. Mantenimiento
+0. Salir
+Opcion: 
+--- MODULO DE REPORTES ---
+1. Historial de vehiculo por placa
+2. Repuestos mas utilizados (Top 10)
+3. Facturacion y carga por mecanico
+4. Lista general de registros
+0. Volver al menu principal
+Opcion: 
+=== LISTA GENERAL DE REGISTROS ===
+
+Vehiculos registrados: 1
+
+ID: 1
+Placa: ABC123
+Marca: Toyota
+Modelo: Corolla
+Anio: 2020
+Kilometraje: 12000
+Propietario: Juan Perez
+Cedula: V-12345
+Telefono: 04141234567
+Fecha de registro: 2026-12-11
+Estado: Activo
+
+Mecanicos registrados: 1
+
+ID: 1
+Nombre: Ana Mecanica
+Cedula: V-456
+Especialidad: MOTOR
+Fecha de ingreso: 2026-12-11
+Estado: Activo
+
+Repuestos registrados: 1
+
+ID: 1
+Codigo: FILT1
+Nombre: Filtro de aceite
+Marca: Bosch
+Precio: 15.5
+Stock: 8
+Stock minimo: 2
+Fecha de registro: 2026-12-11
+Estado: Activo
+
+Ordenes registradas: 1
+
+----------------------------------------
+ORDEN DE SERVICIO #1
+Estado: Cerrada
+Fecha de apertura: 2026-12-11
+Fecha de cierre: 2026-12-11
+Kilometraje de ingreso: 12000
+Falla reportada: Mantenimiento
+Vehiculo: ABC123 - Toyota Corolla (2020), propietario: Juan Perez
+Mecanico: Ana Mecanica (MOTOR)
+Repuestos utilizados: 1
+  - Filtro de aceite x2 ($15.5 c/u)
+Mano de obra: $50
+Total: $81
+----------------------------------------
+
+Presione Enter para volver al menu...
+
+--- MODULO DE REPORTES ---
+1. Historial de vehiculo por placa
+2. Repuestos mas utilizados (Top 10)
+3. Facturacion y carga por mecanico
+4. Lista general de registros
+0. Volver al menu principal
+Opcion: 
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Reportes
+6. Mantenimiento
+0. Salir
+Opcion: Salir del sistema (S/N): 

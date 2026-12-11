@@ -1,0 +1,56 @@
+Taller demo
+V-123
+Direccion
+555
+1
+1
+ABC123
+Toyota
+Corolla
+2020
+12000
+Juan Perez
+V-12345
+04141234567
+S
+0
+2
+1
+Ana Mecanica
+V-456
+MOTOR
+S
+0
+3
+1
+FILT1
+Filtro de aceite
+Bosch
+15.5
+10
+2
+S
+0
+4
+1
+1
+1
+Mantenimiento
+12000
+S
+2
+1
+1
+2
+S
+4
+1
+50
+S
+6
+1
+0
+5
+
+0
+S

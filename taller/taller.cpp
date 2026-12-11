@@ -52,7 +52,25 @@ bool rifBasicoValido(const char* rif) {
             return false;
         }
     }
-    return digitos >= 5;
+    return digitos >= 3;
+}
+
+bool telefonoTallerValido(const char* telefono) {
+    if (telefono == nullptr) {
+        return false;
+    }
+    int digitos = 0;
+    for (std::size_t i = 0; telefono[i] != '\0'; ++i) {
+        const unsigned char caracter = static_cast<unsigned char>(telefono[i]);
+        if (std::isdigit(caracter)) {
+            ++digitos;
+        } else if (telefono[i] != '+' && telefono[i] != '-' &&
+                   telefono[i] != '(' && telefono[i] != ')' &&
+                   !std::isspace(caracter)) {
+            return false;
+        }
+    }
+    return digitos >= 3 && digitos <= 15;
 }
 
 }
@@ -138,7 +156,7 @@ bool Taller::setDireccion(const char* valor) {
 bool Taller::setTelefono(const char* valor) {
     if (valor == nullptr ||
         std::strlen(valor) >= sizeof(telefono) ||
-        !Validaciones::telefonoValido(valor)) {
+        !telefonoTallerValido(valor)) {
         return false;
     }
     copiarCadenaSegura(telefono, valor);
@@ -167,5 +185,5 @@ bool Taller::estaCompleto() const {
            Validaciones::textoNoVacio(nombre) &&
            rifBasicoValido(rif) &&
            Validaciones::textoNoVacio(direccion) &&
-           Validaciones::telefonoValido(telefono);
+           telefonoTallerValido(telefono);
 }

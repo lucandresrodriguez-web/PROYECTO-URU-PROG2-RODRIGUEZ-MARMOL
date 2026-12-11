@@ -1,0 +1,41 @@
+Caso 4: std::string temporal en Vehiculo
+command: g++ -std=c++17 -Wall -Wextra -I C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes -fsyntax-only C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\caso4.cpp
+exit_code: 1
+In file included from C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\caso4.cpp:1:
+C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\vehiculos.hpp:61:32: error: static assertion failed: Tamanio de vehiculo del proyecto 2
+   61 | static_assert(sizeof(Vehiculo) == 296,
+      |               ~~~~~~~~~~~~~~~~~^~~~~~
+  â€¢ the comparison reduces to '(328 == 296)'
+C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\vehiculos.hpp:65:53: error: static assertion failed: Vehiculo debe poder escribirse byte a byte
+   65 | static_assert(std::is_trivially_copyable<Vehiculo>::value,
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+
+
+Analisis: destructor definido por usuario
+command: g++ -std=c++17 -Wall -Wextra -I C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes -fsyntax-only C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\destructor.cpp
+exit_code: 1
+In file included from C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\destructor.cpp:1:
+C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\vehiculos.hpp:64:53: error: static assertion failed: Vehiculo debe poder escribirse byte a byte
+   64 | static_assert(std::is_trivially_copyable<Vehiculo>::value,
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+
+
+Analisis: miembro std::vector<int>
+command: g++ -std=c++17 -Wall -Wextra -I C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes -fsyntax-only C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\vector.cpp
+exit_code: 1
+In file included from C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\vector.cpp:1:
+C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\vehiculos.hpp:61:32: error: static assertion failed: Tamanio de vehiculo del proyecto 2
+   61 | static_assert(sizeof(Vehiculo) == 296,
+      |               ~~~~~~~~~~~~~~~~~^~~~~~
+  â€¢ the comparison reduces to '(320 == 296)'
+C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\vehiculos.hpp:65:53: error: static assertion failed: Vehiculo debe poder escribirse byte a byte
+   65 | static_assert(std::is_trivially_copyable<Vehiculo>::value,
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+
+
+Pregunta 1: plantilla definida solo en .cpp
+command: g++ -std=c++17 -I C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\llamador.cpp C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\plantilla.cpp -o C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\plantilla.exe
+exit_code: 1
+C:/msys64/mingw64/bin/../lib/gcc/x86_64-w64-mingw32/16.1.0/../../../../x86_64-w64-mingw32/bin/ld.exe: C:\Users\marmo\AppData\Local\Temp\ccwCgx0c.o:llamador.cpp:(.text+0x13): undefined reference to `int transformar<int>(int)'
+collect2.exe: error: ld returned 1 exit status
+

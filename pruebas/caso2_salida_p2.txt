@@ -1,0 +1,245 @@
+Nombre del taller: RIF: Direccion: Telefono: 
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Lista general de registros
+0. Salir
+Opcion: 
+--- VEHICULOS ---
+1. Registrar
+2. Buscar
+3. Actualizar
+4. Eliminar
+5. Listar
+0. Volver
+Opcion: 
+--- REGISTRAR VEHICULO ---
+Escriba CANCELAR en cualquier campo para volver al menu.
+Placa (6-7 caracteres alfanumericos): Marca: Modelo: Anio (1950-2027): Kilometraje (0 o mayor): Nombre del propietario: Cedula del propietario (digitos, V- o E- opcional): Telefono del propietario (7-15 digitos): Guardar vehiculo (S/N): [OK] Vehiculo registrado.
+
+--- VEHICULOS ---
+1. Registrar
+2. Buscar
+3. Actualizar
+4. Eliminar
+5. Listar
+0. Volver
+Opcion: 
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Lista general de registros
+0. Salir
+Opcion: 
+--- MECANICOS ---
+1. Registrar
+2. Buscar
+3. Listar
+0. Volver
+Opcion: 
+--- REGISTRAR NUEVO MECANICO ---
+Escriba CANCELAR en cualquier campo para volver al menu.
+Nombre completo: Cedula: Especialidad (MOTOR, FRENOS, ELECTRICIDAD, SUSPENSION, GENERAL): Guardar mecanico (S/N): 
+[OK] Mecanico registrado exitosamente.
+
+--- MECANICOS ---
+1. Registrar
+2. Buscar
+3. Listar
+0. Volver
+Opcion: 
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Lista general de registros
+0. Salir
+Opcion: 
+--- REPUESTOS ---
+1. Registrar
+2. Buscar
+3. Entrada de mercancia
+4. Cambiar precio
+5. Eliminar
+6. Listar
+0. Volver
+Opcion: 
+--- REGISTRAR NUEVO REPUESTO ---
+Escriba CANCELAR en cualquier campo para volver al menu.
+Codigo: Nombre: Marca: Precio unitario (> 0): Stock inicial (0 o mayor): Stock minimo (0 o mayor): Guardar repuesto (S/N): 
+[OK] Repuesto registrado exitosamente
+
+--- REPUESTOS ---
+1. Registrar
+2. Buscar
+3. Entrada de mercancia
+4. Cambiar precio
+5. Eliminar
+6. Listar
+0. Volver
+Opcion: 
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Lista general de registros
+0. Salir
+Opcion: 
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+--- ABRIR NUEVA ORDEN DE SERVICIO ---
+Escriba CANCELAR en cualquier campo para volver al menu.
+Ingrese ID del Vehiculo: Ingrese ID del Mecanico: Descripcion de la falla: Kilometraje de ingreso: Abrir orden (S/N): 
+[OK] Orden abierta exitosamente. Fecha: 2026-10-20
+
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+--- AGREGAR REPUESTO A ORDEN ---
+Ingrese ID de la Orden: Ingrese ID del Repuesto: Cantidad: Agregar repuesto a la orden (S/N): [OK] Repuesto agregado a la orden con exito.
+
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+--- CERRAR ORDEN DE SERVICIO ---
+Ingrese ID de la Orden a cerrar: Costo de Mano de Obra: Cerrar orden (S/N): [OK] Orden cerrada exitosamente. Total calculado.
+
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+--- CONSULTAR DETALLE DE ORDEN ---
+Ingrese ID de la Orden: 
+----------------------------------------
+ ORDEN DE SERVICIO # 1
+ Estado: Cerrada
+ Fecha Ingreso: 2026-10-20 | Cierre: 2026-10-20
+ Kilometraje Ingreso: 12000 km
+ Falla reportada: Mantenimiento
+ --- VEHICULO ASOCIADO ---
+ Placa: ABC123 | Toyota Corolla (2020)
+ Propietario: Juan Perez
+ --- MECANICO ASIGNADO ---
+ Nombre: Ana Mecanica (Especialidad: MOTOR)
+ --- REPUESTOS UTILIZADOS (1) ---
+  - Filtro de aceite x2 ($15.5 c/u)
+ Mano de Obra: $50
+ TOTAL A PAGAR: $81
+----------------------------------------
+
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Lista general de registros
+0. Salir
+Opcion: 
+=== LISTA GENERAL DE REGISTROS ===
+Vehiculos registrados: 1
+
+--- DETALLE DEL VEHICULO ---
+ID: 1
+Placa: ABC123
+Marca: Toyota
+Modelo: Corolla
+Anio: 2020
+Kilometraje: 12000
+Fecha de registro: 2026-10-20
+Propietario: Juan Perez
+Cedula del propietario: V-12345
+Telefono del propietario: 04141234567
+
+Mecanicos registrados: 1
+-------------------------------------------
+ID: 1
+Nombre: Ana Mecanica
+Cedula: V-456
+Especialidad: MOTOR
+Fecha Ingreso: 2026-10-20
+--------------------------------------------
+Ordenes abiertas: 0
+
+Repuestos registrados: 1
+-------------------------------------------
+ID: 1
+Nombre: Filtro de aceite
+Codigo: FILT1
+Marca: Bosch
+Precio $: 15.5
+Stock disponible: 8
+Stock minimo: 2
+--------------------------------------------
+
+Ordenes de servicio registradas: 1
+
+----------------------------------------
+ ORDEN DE SERVICIO # 1
+ Estado: Cerrada
+ Fecha Ingreso: 2026-10-20 | Cierre: 2026-10-20
+ Kilometraje Ingreso: 12000 km
+ Falla reportada: Mantenimiento
+ --- VEHICULO ASOCIADO ---
+ Placa: ABC123 | Toyota Corolla (2020)
+ Propietario: Juan Perez
+ --- MECANICO ASIGNADO ---
+ Nombre: Ana Mecanica (Especialidad: MOTOR)
+ --- REPUESTOS UTILIZADOS (1) ---
+  - Filtro de aceite x2 ($15.5 c/u)
+ Mano de Obra: $50
+ TOTAL A PAGAR: $81
+----------------------------------------
+
+Presione Enter para volver al menu...
+=== Taller demo ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Lista general de registros
+0. Salir
+Opcion: Salir del sistema (S/N): 

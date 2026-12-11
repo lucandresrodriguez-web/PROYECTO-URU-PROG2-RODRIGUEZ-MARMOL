@@ -1,0 +1,24 @@
+Caso 2 - Comparacion funcional P2 / P3
+
+Entrada:
+- P2: caso2_entrada_p2.txt, tomado del proyecto anterior.
+- P3: caso2_entrada_p3.txt, misma secuencia funcional adaptada a los menus
+  actuales y sus pausas de confirmacion.
+
+Coincidencias verificadas:
+- Vehiculo: ABC123, Toyota Corolla, 2020, propietario Juan Perez.
+- Mecanico: Ana Mecanica, especialidad MOTOR.
+- Repuesto: FILT1 / Filtro de aceite, precio unitario $15.5.
+- Orden: dos unidades del repuesto y $50 de mano de obra.
+- Stock final: 8 unidades.
+- Total de la orden: $81.
+
+Diferencias justificadas:
+1. La entrada P2 no se puede reproducir literalmente en P3 porque cambiaron
+   los menus y P3 solicita Enter despues de cada operacion.
+2. Los textos, el orden de opciones y el formato de la salida cambiaron. P2
+   muestra "TOTAL A PAGAR: $81"; P3 muestra "Total: $81".
+3. Las fechas se generan en cada ejecucion y por eso no son iguales.
+
+Resultado: las operaciones y los datos del dominio coinciden; la transcripcion
+completa de consola no es identica debido a los cambios de interfaz.

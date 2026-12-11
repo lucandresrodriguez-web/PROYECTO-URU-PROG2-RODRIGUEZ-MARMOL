@@ -1,0 +1,506 @@
+[OK] Datos del taller cargados desde disco (pop).
+
+=== pop ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Reportes
+6. Mantenimiento
+0. Salir
+Opcion: 
+--- MODULO DE REPORTES ---
+1. Historial de vehiculo por placa
+2. Repuestos mas utilizados (Top 10)
+3. Facturacion y carga por mecanico
+4. Lista general de registros
+0. Volver al menu principal
+Opcion: 
+=== LISTA GENERAL DE REGISTROS ===
+
+Vehiculos registrados: 8
+
+ID: 1
+Placa: 1234567
+Marca: toyota
+Modelo: corola
+Anio: 2018
+Kilometraje: 84500
+Propietario: Carlos Mendez
+Cedula: 18452310
+Telefono: 04145550101
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 2
+Placa: DEF456G
+Marca: ford
+Modelo: explorer
+Anio: 2020
+Kilometraje: 61200
+Propietario: Maria castellano
+Cedula: 19340112
+Telefono: 0424-5550102
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 3
+Placa: GHI789
+Marca: Chevrolet
+Modelo: aveo
+Anio: 2020
+Kilometraje: 132500
+Propietario: jose chirinos
+Cedula: 15229840
+Telefono: 0412-5550103
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 4
+Placa: JKL321M
+Marca: Hyundai
+Modelo: Tucson
+Anio: 2022
+Kilometraje: 35100
+Propietario: Elena Urdaneta
+Cedula: 22891044
+Telefono: 0416-5550104
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 5
+Placa: MNO654
+Marca: Nissan
+Modelo: Sentra
+Anio: 2016
+Kilometraje: 98400
+Propietario: pEDRO FUENMAYOR
+Cedula: 17654321
+Telefono: 0414-5550105
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 6
+Placa: PQR987S
+Marca: kIA
+Modelo: Sportage
+Anio: 2021
+Kilometraje: 47300
+Propietario: Sofia Bracho
+Cedula: 24112233
+Telefono: 0424-5550106
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 7
+Placa: STU246
+Marca: Volkswagen
+Modelo: Gol
+Anio: 2012
+Kilometraje: 156800
+Propietario: Luis Montiel
+Cedula: 14987654
+Telefono: 0412-5550107
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 8
+Placa: VWX135T
+Marca: Mazda 
+Modelo: CX-5
+Anio: 2023
+Kilometraje: 22100
+Propietario: Valeria Finol
+Cedula: 25778899
+Telefono: 0414-5550108
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+Mecanicos registrados: 4
+
+ID: 1
+Nombre: Rafael soto
+Cedula: 16111222
+Especialidad: MOTOR
+Fecha de ingreso: 2026-11-19
+Estado: Activo
+
+ID: 2
+Nombre: Andres Pirela 
+Cedula: 18222333
+Especialidad: FRENOS
+Fecha de ingreso: 2026-11-19
+Estado: Activo
+
+ID: 3
+Nombre: Diego Villalobos
+Cedula: 20333444
+Especialidad: ELECTRICIDAD
+Fecha de ingreso: 2026-11-19
+Estado: Activo
+
+ID: 4
+Nombre: Hector nava
+Cedula: 13444555
+Especialidad: SUSPENSION
+Fecha de ingreso: 2026-11-19
+Estado: Eliminado
+
+Repuestos registrados: 12
+
+ID: 1
+Codigo: REP-001
+Nombre: Filtro de aceite sintetico
+Marca: Mann
+Precio: 14.5
+Stock: 37
+Stock minimo: 8
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 2
+Codigo: REP-002
+Nombre: Pastillas de freno delanteras
+Marca: Brembo
+Precio: 38
+Stock: 28
+Stock minimo: 6
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 3
+Codigo: REP-003
+Nombre: Bruja de iridio
+Marca: NGK
+Precio: 11
+Stock: 52
+Stock minimo: 12
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 4
+Codigo: REP-004
+Nombre: correa unica de accesorios
+Marca: gates
+Precio: 22.5
+Stock: 24
+Stock minimo: 5
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 5
+Codigo: REP-005
+Nombre: Amortiguador delantero
+Marca: KYB
+Precio: 65
+Stock: 20
+Stock minimo: 4
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 6
+Codigo: REP-006
+Nombre: Bateria 12v 800cca
+Marca: Duncan
+Precio: 95
+Stock: 17
+Stock minimo: 4
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 7
+Codigo: REP-007
+Nombre: Disco de freno ventilado
+Marca: TRW
+Precio: 48
+Stock: 22
+Stock minimo: 6
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 8
+Codigo: REP-008
+Nombre: Termostato de refrigeracion
+Marca: Motorcraft
+Precio: 19
+Stock: 20
+Stock minimo: 5
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 9
+Codigo: REP-009
+Nombre: Sensor de oxigeno
+Marca: Bosch
+Precio: 54
+Stock: 14
+Stock minimo: 4
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 10
+Codigo: REP-010
+Nombre: Bomba de agua
+Marca: Aisin
+Precio: 44
+Stock: 16
+Stock minimo: 4
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 11
+Codigo: REP-011
+Nombre: Filtro de aire de cabina 
+Marca: Fram
+Precio: 12
+Stock: 32
+Stock minimo: 8
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+ID: 12
+Codigo: REP-012
+Nombre: Liquido de frenos DOT4 1L
+Marca: Castrol 
+Precio: 9.5
+Stock: 46
+Stock minimo: 10
+Fecha de registro: 2026-11-19
+Estado: Activo
+
+Ordenes registradas: 10
+
+----------------------------------------
+ORDEN DE SERVICIO #1
+Estado: Abierta
+Fecha de apertura: 2026-11-19
+Fecha de cierre: Pendiente
+Kilometraje de ingreso: 84500
+Falla reportada: Fuga de aceite y tirones al acelerar
+Vehiculo: 1234567 - toyota corola (2018), propietario: Carlos Mendez
+Mecanico: Rafael soto (MOTOR)
+Repuestos utilizados: 5
+  - Filtro de aceite sintetico x1 ($14.5 c/u)
+  - Bruja de iridio x4 ($11 c/u)
+  - correa unica de accesorios x1 ($22.5 c/u)
+  - Termostato de refrigeracion x1 ($19 c/u)
+  - Bomba de agua x1 ($44 c/u)
+Mano de obra: $0
+Total: $144
+----------------------------------------
+
+----------------------------------------
+ORDEN DE SERVICIO #2
+Estado: Abierta
+Fecha de apertura: 2026-11-19
+Fecha de cierre: Pendiente
+Kilometraje de ingreso: 61200
+Falla reportada: Ruido en frenos y vibracion en volante
+Vehiculo: DEF456G - ford explorer (2020), propietario: Maria castellano
+Mecanico: Andres Pirela  (FRENOS)
+Repuestos utilizados: 4
+  - Pastillas de freno delanteras x1 ($38 c/u)
+  - Disco de freno ventilado x2 ($48 c/u)
+  - Liquido de frenos DOT4 1L x2 ($9.5 c/u)
+  - Filtro de aire de cabina  x1 ($12 c/u)
+Mano de obra: $0
+Total: $165
+----------------------------------------
+
+----------------------------------------
+ORDEN DE SERVICIO #3
+Estado: Cerrada
+Fecha de apertura: 2026-11-19
+Fecha de cierre: 2026-11-19
+Kilometraje de ingreso: 132000
+Falla reportada: Falla de encendido
+Vehiculo: GHI789 - Chevrolet aveo (2020), propietario: jose chirinos
+Mecanico: Diego Villalobos (ELECTRICIDAD)
+Repuestos utilizados: 4
+  - Bruja de iridio x4 ($11 c/u)
+  - Sensor de oxigeno x1 ($54 c/u)
+  - Filtro de aceite sintetico x1 ($14.5 c/u)
+  - Filtro de aire de cabina  x1 ($12 c/u)
+Mano de obra: $45
+Total: $169.5
+----------------------------------------
+
+----------------------------------------
+ORDEN DE SERVICIO #4
+Estado: Cerrada
+Fecha de apertura: 2026-11-19
+Fecha de cierre: 2026-11-19
+Kilometraje de ingreso: 34900
+Falla reportada: Mantenimiento preventivo de 35000
+Vehiculo: JKL321M - Hyundai Tucson (2022), propietario: Elena Urdaneta
+Mecanico: Rafael soto (MOTOR)
+Repuestos utilizados: 2
+  - Filtro de aceite sintetico x1 ($14.5 c/u)
+  - Filtro de aire de cabina  x1 ($12 c/u)
+Mano de obra: $35
+Total: $61.5
+----------------------------------------
+
+----------------------------------------
+ORDEN DE SERVICIO #5
+Estado: Anulada
+Fecha de apertura: 2026-11-19
+Fecha de cierre: Pendiente
+Kilometraje de ingreso: 98400
+Falla reportada: Revision general cancelada por cliente
+Vehiculo: MNO654 - Nissan Sentra (2016), propietario: pEDRO FUENMAYOR
+Mecanico: Andres Pirela  (FRENOS)
+Repuestos utilizados: 2
+  - correa unica de accesorios x1 ($22.5 c/u)
+  - Termostato de refrigeracion x1 ($19 c/u)
+Mano de obra: $0
+Total: $41.5
+----------------------------------------
+
+----------------------------------------
+ORDEN DE SERVICIO #6
+Estado: Cerrada
+Fecha de apertura: 2026-11-19
+Fecha de cierre: 2026-11-19
+Kilometraje de ingreso: 47300
+Falla reportada: Reemplazo de bateria y sensor de motor
+Vehiculo: PQR987S - kIA Sportage (2021), propietario: Sofia Bracho
+Mecanico: Diego Villalobos (ELECTRICIDAD)
+Repuestos utilizados: 2
+  - Bateria 12v 800cca x1 ($95 c/u)
+  - Sensor de oxigeno x1 ($54 c/u)
+Mano de obra: $40
+Total: $189
+----------------------------------------
+
+----------------------------------------
+ORDEN DE SERVICIO #7
+Estado: Abierta
+Fecha de apertura: 2026-11-19
+Fecha de cierre: Pendiente
+Kilometraje de ingreso: 156800
+Falla reportada: Sobrecalentamiento leve en trafico
+Vehiculo: STU246 - Volkswagen Gol (2012), propietario: Luis Montiel
+Mecanico: Rafael soto (MOTOR)
+Repuestos utilizados: 2
+  - Termostato de refrigeracion x1 ($19 c/u)
+  - Bomba de agua x1 ($44 c/u)
+Mano de obra: $0
+Total: $63
+----------------------------------------
+
+----------------------------------------
+ORDEN DE SERVICIO #8
+Estado: Cerrada
+Fecha de apertura: 2026-11-19
+Fecha de cierre: 2026-11-19
+Kilometraje de ingreso: 22100
+Falla reportada: Cambio de pastillas y purga de frenos
+Vehiculo: VWX135T - Mazda  CX-5 (2023), propietario: Valeria Finol
+Mecanico: Andres Pirela  (FRENOS)
+Repuestos utilizados: 2
+  - Pastillas de freno delanteras x1 ($38 c/u)
+  - Liquido de frenos DOT4 1L x1 ($9.5 c/u)
+Mano de obra: $30
+Total: $77.5
+----------------------------------------
+
+----------------------------------------
+ORDEN DE SERVICIO #9
+Estado: Anulada
+Fecha de apertura: 2026-11-19
+Fecha de cierre: Pendiente
+Kilometraje de ingreso: 35100
+Falla reportada: Presupuesto no aprobado
+Vehiculo: JKL321M - Hyundai Tucson (2022), propietario: Elena Urdaneta
+Mecanico: Diego Villalobos (ELECTRICIDAD)
+Repuestos utilizados: 0
+Mano de obra: $0
+Total: $0
+----------------------------------------
+
+----------------------------------------
+ORDEN DE SERVICIO #10
+Estado: Abierta
+Fecha de apertura: 2026-11-19
+Fecha de cierre: Pendiente
+Kilometraje de ingreso: 132500
+Falla reportada: Chequeo de filtro de cabina y frenos
+Vehiculo: GHI789 - Chevrolet aveo (2020), propietario: jose chirinos
+Mecanico: Andres Pirela  (FRENOS)
+Repuestos utilizados: 1
+  - Liquido de frenos DOT4 1L x1 ($9.5 c/u)
+Mano de obra: $0
+Total: $9.5
+----------------------------------------
+
+Presione Enter para volver al menu...
+
+--- MODULO DE REPORTES ---
+1. Historial de vehiculo por placa
+2. Repuestos mas utilizados (Top 10)
+3. Facturacion y carga por mecanico
+4. Lista general de registros
+0. Volver al menu principal
+Opcion: 
+=== pop ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Reportes
+6. Mantenimiento
+0. Salir
+Opcion: 
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+--- CONSULTAR DETALLE DE ORDEN ---
+ID de la orden (0 para volver): 
+----------------------------------------
+ORDEN DE SERVICIO #1
+Estado: Abierta
+Fecha de apertura: 2026-11-19
+Fecha de cierre: Pendiente
+Kilometraje de ingreso: 84500
+Falla reportada: Fuga de aceite y tirones al acelerar
+Vehiculo: 1234567 - toyota corola (2018), propietario: Carlos Mendez
+Mecanico: Rafael soto (MOTOR)
+Repuestos utilizados: 5
+  - Filtro de aceite sintetico x1 ($14.5 c/u)
+  - Bruja de iridio x4 ($11 c/u)
+  - correa unica de accesorios x1 ($22.5 c/u)
+  - Termostato de refrigeracion x1 ($19 c/u)
+  - Bomba de agua x1 ($44 c/u)
+Mano de obra: $0
+Total: $144
+----------------------------------------
+
+Presione Enter para volver al menu...
+
+--- ORDENES DE SERVICIO ---
+1. Abrir orden
+2. Agregar repuesto
+3. Quitar repuesto
+4. Cerrar orden
+5. Anular orden
+6. Ver detalle
+7. Listar ordenes
+0. Volver
+Opcion: 
+=== pop ===
+1. Vehiculos
+2. Mecanicos
+3. Repuestos
+4. Ordenes de servicio
+5. Reportes
+6. Mantenimiento
+0. Salir
+Opcion: Salir del sistema (S/N): 

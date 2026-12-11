@@ -1,0 +1,12 @@
+Caso 4: std::string temporal en Vehiculo
+command: g++ -std=c++17 -Wall -Wextra -I C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes -fsyntax-only C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\caso4.cpp
+exit_code: 1
+In file included from C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\caso4.cpp:1:
+C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\vehiculos.hpp:61:32: error: static assertion failed: Tamanio de vehiculo del proyecto 2
+   61 | static_assert(sizeof(Vehiculo) == 296,
+      |               ~~~~~~~~~~~~~~~~~^~~~~~
+  â€¢ the comparison reduces to '(328 == 296)'
+C:\Users\marmo\AppData\Local\Temp\proyecto3-pdf-probes\vehiculos.hpp:65:53: error: static assertion failed: Vehiculo debe poder escribirse byte a byte
+   65 | static_assert(std::is_trivially_copyable<Vehiculo>::value,
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+

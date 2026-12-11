@@ -1,0 +1,4 @@
+﻿exit_code: 0
+anio_1900_rechazado_y_conserva_2018=PASS
+precio_cero_rechazado_sin_escritura=PASS
+

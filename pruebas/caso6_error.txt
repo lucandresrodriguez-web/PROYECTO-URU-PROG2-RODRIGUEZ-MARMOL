@@ -1,0 +1,14 @@
+Caso 6: instanciar Validaciones
+command: g++ -std=c++17 -Wall -Wextra -I C:\Users\marmo\OneDrive\Desktop\Cpp\Programacion 2\PROGRAMACION-2-URU-RODRIGUEZ\PROYECTO-URU-PROG2-RODRIGUEZ-MARMOL -fsyntax-only C:\Users\marmo\OneDrive\Desktop\Cpp\Programacion 2\PROGRAMACION-2-URU-RODRIGUEZ\PROYECTO-URU-PROG2-RODRIGUEZ-MARMOL\pruebas\caso6_validaciones.cpp
+exit_code: 1
+C:\Users\marmo\OneDrive\Desktop\Cpp\Programacion 2\PROGRAMACION-2-URU-RODRIGUEZ\PROYECTO-URU-PROG2-RODRIGUEZ-MARMOL\pruebas\caso6_validaciones.cpp: In function 'int main()':
+C:\Users\marmo\OneDrive\Desktop\Cpp\Programacion 2\PROGRAMACION-2-URU-RODRIGUEZ\PROYECTO-URU-PROG2-RODRIGUEZ-MARMOL\pruebas\caso6_validaciones.cpp:4:18: error: use of deleted function 'Validaciones::Validaciones()'
+    4 |     Validaciones validaciones;
+      |                  ^~~~~~~~~~~~
+In file included from C:\Users\marmo\OneDrive\Desktop\Cpp\Programacion 2\PROGRAMACION-2-URU-RODRIGUEZ\PROYECTO-URU-PROG2-RODRIGUEZ-MARMOL\pruebas\caso6_validaciones.cpp:1:
+C:/Users/marmo/OneDrive/Desktop/Cpp/Programacion 2/PROGRAMACION-2-URU-RODRIGUEZ/PROYECTO-URU-PROG2-RODRIGUEZ-MARMOL/utilidades/validaciones.hpp:8:5: note: declared here
+    8 |     Validaciones() = delete;
+      |     ^~~~~~~~~~~~
+C:\Users\marmo\OneDrive\Desktop\Cpp\Programacion 2\PROGRAMACION-2-URU-RODRIGUEZ\PROYECTO-URU-PROG2-RODRIGUEZ-MARMOL\pruebas\caso6_validaciones.cpp:4:18: note: use '-fdiagnostics-all-candidates' to display considered candidates
+    4 |     Validaciones validaciones;
+      |                  ^~~~~~~~~~~~
