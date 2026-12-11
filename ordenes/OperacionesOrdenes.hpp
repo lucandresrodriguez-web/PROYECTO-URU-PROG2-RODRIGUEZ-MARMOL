@@ -2,10 +2,11 @@
 #define OPERACIONES_ORDENES_HPP
 
 #include <cstddef>
+#include <vector>
+#include "../persistencia/Persistencia.hpp"
+#include "../persistencia/ResultadoArchivoDetalles.hpp"
 #include "OrdenesModelos.hpp"
 
-struct ArchivoHeader;
-enum class ResultadoArchivoDetalles;
 struct SistemaTaller;
 
 class OperacionesOrdenes {
@@ -13,6 +14,8 @@ public:
     OperacionesOrdenes() = delete;
 
     static ResultadoArchivoDetalles leerHeaderOrdenes(ArchivoHeader& header);
+    static ResultadoArchivoDetalles listarOrdenes(
+        std::vector<OrdenServicio>& resultados, bool soloActivas = true);
     static ResultadoArchivoDetalles buscarOrdenPorID(
         int id, OrdenServicio& orden, bool incluirEliminado = false);
     static ResultadoArchivoDetalles guardarOrden(const OrdenServicio& orden);
@@ -23,6 +26,8 @@ public:
         int idMecanico, int& cantidad);
 
     static ResultadoArchivoDetalles leerHeaderDetalles(ArchivoHeader& header);
+    static ResultadoArchivoDetalles listarDetalles(
+        std::vector<DetalleArchivo>& resultados, bool soloActivos = true);
     static ResultadoArchivoDetalles actualizarHeaderDetalles(const ArchivoHeader& header);
     static ResultadoArchivoDetalles crearDetalleArchivo(DetalleArchivo& detalle);
     static ResultadoArchivoDetalles leerDetallePorID(int id, DetalleArchivo& detalle);
@@ -32,6 +37,8 @@ public:
         std::size_t capacidad,
         std::size_t& cantidad,
         bool& hayMas);
+    static ResultadoArchivoDetalles listarDetallesDeOrden(
+        int idOrden, std::vector<DetalleArchivo>& resultados);
     static ResultadoArchivoDetalles buscarDetalleOrdenRepuesto(
         int idOrden, int idRepuesto, DetalleArchivo& encontrado);
     static ResultadoArchivoDetalles contarDetallesDeOrden(int idOrden, std::size_t& cantidad);

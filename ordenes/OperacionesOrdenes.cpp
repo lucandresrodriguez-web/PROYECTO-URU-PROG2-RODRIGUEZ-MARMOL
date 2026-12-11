@@ -1,76 +1,56 @@
 #include "OperacionesOrdenes.hpp"
 
+#include "../mecanicos/OperacionesMecanicos.hpp"
+#include "../repuestos/OperacionesRepuestos.hpp"
+#include "../utilidades/formato.hpp"
+#include "../utilidades/validaciones.hpp"
+#include "../vehiculos/OperacionesVehiculos.hpp"
+
 #include <cstring>
 #include <ctime>
 #include <fstream>
 #include <limits>
 
+extern const char* ARCHIVO_VEHICULOS;
+extern const char* ARCHIVO_MECANICOS;
+extern const char* ARCHIVO_REPUESTOS;
 extern const char* ARCHIVO_ORDENES;
 extern const char* ARCHIVO_DETALLES;
-extern const int VERSION_ARCHIVO;
-extern const std::size_t MAX_DETALLES_POR_CONSULTA;
-
-struct Vehiculo {
-    int id;
-    char placa[10] = {};
-    char marca [50];
-    char modelo[50];
-    int anio;
-    int kilometraje;
-    char nombrePropietario[100];
-    char cedulaPropietario[20];
-    char telefonoPropietario[20];
-    char fechaRegistro[11];
-    bool eliminado;
-    std::time_t fechaCreacion;
-    std::time_t fechaUltimaModificacion;
-};
-
-struct Mecanico {
-    int id;
-    char nombre[100];
-    char cedula[20];
-    char especialidad[20];
-    char fechaIngreso[11];
-    bool eliminado;
-    std::time_t fechaCreacion;
-    std::time_t fechaUltimaModificacion;
-};
-
-struct Repuesto {
-    int id;
-    char codigo[20];
-    char nombre[100];
-    char marca[50];
-    float precio;
-    int stock;
-    int stockMinimo;
-    char fechaRegistro[11];
-    bool eliminado;
-    std::time_t fechaCreacion;
-    std::time_t fechaUltimaModificacion;
-};
-
-ResultadoArchivoDetalles buscarVehiculoPorID(
-    int id, Vehiculo& vehiculo, bool incluirEliminado = false,
-    std::streamoff* posicionLeida = nullptr);
-ResultadoArchivoDetalles guardarVehiculo(const Vehiculo& vehiculo);
-ResultadoArchivoDetalles buscarMecanicoPorID(
-    int id, Mecanico& mecanico, bool incluirEliminado = false);
-ResultadoArchivoDetalles buscarRepuestoPorID(
-    int id, Repuesto& repuesto, bool incluirEliminado = false);
-ResultadoArchivoDetalles guardarRepuesto(const Repuesto& repuesto);
-bool fechaValida(const char* fecha);
-bool igualSinMayusculas(const char* a, const char* b);
 
 namespace {
+    const std::size_t MAX_DETALLES_POR_CONSULTA = 100;
 
     bool headerValidoBasico(const ArchivoHeader& header) {
         return header.cantidadRegistros >= 0 &&
                header.cantidadRegistros < std::numeric_limits<int>::max() &&
                header.proximoID == header.cantidadRegistros + 1 &&
                header.registrosActivos <= header.cantidadRegistros &&
-               header.version == VERSION_ARCHIVO;
+               header.registrosActivos >= 0 &&
+               header.version == VERSION_ARCHIVO_BINARIO;
+    }
+
+    ResultadoArchivoDetalles traducirResultado(ResultadoPersistencia resultado) {
+        switch (resultado) {
+            case ResultadoPersistencia::Correcto:
+                return ResultadoArchivoDetalles::Correcto;
+            case ResultadoPersistencia::ArchivoNoDisponible:
+                return ResultadoArchivoDetalles::ArchivoNoDisponible;
+            case ResultadoPersistencia::EncabezadoInvalido:
+                return ResultadoArchivoDetalles::EncabezadoInvalido;
+            case ResultadoPersistencia::IdInvalido:
+                return ResultadoArchivoDetalles::IdInvalido;
+            case ResultadoPersistencia::ParametrosInvalidos:
+                return ResultadoArchivoDetalles::ParametrosInvalidos;
+            case ResultadoPersistencia::RegistroInconsistente:
+                return ResultadoArchivoDetalles::RegistroInconsistente;
+            case ResultadoPersistencia::RegistroNoEncontrado:
+                return ResultadoArchivoDetalles::RegistroNoEncontrado;
+            case ResultadoPersistencia::ErrorLectura:
+                return ResultadoArchivoDetalles::ErrorLectura;
+            case ResultadoPersistencia::ErrorEscritura:
+                return ResultadoArchivoDetalles::ErrorEscritura;
+        }
+        return ResultadoArchivoDetalles::RegistroInconsistente;
     }
 }
 
@@ -90,6 +70,31 @@ ResultadoArchivoDetalles OperacionesOrdenes::leerHeaderOrdenes(ArchivoHeader& he
     if (!archivo || archivo.tellg() != tamEsperado) {
         return ResultadoArchivoDetalles::RegistroInconsistente;
     }
+    return ResultadoArchivoDetalles::Correcto;
+}
+
+ResultadoArchivoDetalles OperacionesOrdenes::listarOrdenes(
+    std::vector<OrdenServicio>& resultados, bool soloActivas) {
+    resultados.clear();
+    ArchivoHeader header{};
+    ResultadoArchivoDetalles resultado = leerHeaderOrdenes(header);
+    if (resultado != ResultadoArchivoDetalles::Correcto) return resultado;
+
+    std::ifstream archivo(ARCHIVO_ORDENES, std::ios::in | std::ios::binary);
+    if (!archivo.is_open()) return ResultadoArchivoDetalles::ArchivoNoDisponible;
+    archivo.seekg(sizeof(ArchivoHeader), std::ios::beg);
+    if (!archivo) return ResultadoArchivoDetalles::ErrorLectura;
+
+    for (int indice = 0; indice < header.cantidadRegistros; ++indice) {
+        OrdenServicio orden{};
+        archivo.read(reinterpret_cast<char*>(&orden), sizeof(OrdenServicio));
+        if (!archivo) return ResultadoArchivoDetalles::ErrorLectura;
+        if (orden.id != indice + 1 || !ordenCadenasTerminadas(orden)) {
+            return ResultadoArchivoDetalles::RegistroInconsistente;
+        }
+        if (!soloActivas || !orden.eliminado) resultados.push_back(orden);
+    }
+
     return ResultadoArchivoDetalles::Correcto;
 }
 
@@ -249,7 +254,7 @@ ResultadoArchivoDetalles OperacionesOrdenes::existeOrdenPorVehiculo(
             return ResultadoArchivoDetalles::RegistroInconsistente;
         }
         if (!orden.eliminado && orden.idVehiculo == idVehiculo &&
-            (!soloAbiertas || igualSinMayusculas(orden.estado, "Abierta"))) {
+            (!soloAbiertas || Formatos::igualSinMayusculas(orden.estado, "Abierta"))) {
             existe = true;
             return ResultadoArchivoDetalles::Correcto;
         }
@@ -278,7 +283,7 @@ ResultadoArchivoDetalles OperacionesOrdenes::contarOrdenesAbiertasMecanico(
             return ResultadoArchivoDetalles::RegistroInconsistente;
         }
         if (!orden.eliminado && orden.idMecanico == idMecanico &&
-            igualSinMayusculas(orden.estado, "Abierta")) {
+            Formatos::igualSinMayusculas(orden.estado, "Abierta")) {
             ++cantidad;
         }
     }
@@ -292,6 +297,40 @@ ResultadoArchivoDetalles OperacionesOrdenes::leerHeaderDetalles(ArchivoHeader& h
     archivo.read(reinterpret_cast<char*>(&header), sizeof(ArchivoHeader));
     if (!archivo) return ResultadoArchivoDetalles::ErrorLectura;
     if (!headerValidoBasico(header)) return ResultadoArchivoDetalles::EncabezadoInvalido;
+
+    archivo.seekg(0, std::ios::end);
+    const std::streamoff tamEsperado =
+        static_cast<std::streamoff>(sizeof(ArchivoHeader)) +
+        static_cast<std::streamoff>(header.cantidadRegistros) *
+            static_cast<std::streamoff>(sizeof(DetalleArchivo));
+    if (!archivo || archivo.tellg() != tamEsperado) {
+        return ResultadoArchivoDetalles::RegistroInconsistente;
+    }
+
+    return ResultadoArchivoDetalles::Correcto;
+}
+
+ResultadoArchivoDetalles OperacionesOrdenes::listarDetalles(
+    std::vector<DetalleArchivo>& resultados, bool soloActivos) {
+    resultados.clear();
+    ArchivoHeader header{};
+    ResultadoArchivoDetalles resultado = leerHeaderDetalles(header);
+    if (resultado != ResultadoArchivoDetalles::Correcto) return resultado;
+
+    std::ifstream archivo(ARCHIVO_DETALLES, std::ios::in | std::ios::binary);
+    if (!archivo.is_open()) return ResultadoArchivoDetalles::ArchivoNoDisponible;
+    archivo.seekg(sizeof(ArchivoHeader), std::ios::beg);
+    if (!archivo) return ResultadoArchivoDetalles::ErrorLectura;
+
+    for (int indice = 0; indice < header.cantidadRegistros; ++indice) {
+        DetalleArchivo detalle{};
+        archivo.read(reinterpret_cast<char*>(&detalle), sizeof(DetalleArchivo));
+        if (!archivo) return ResultadoArchivoDetalles::ErrorLectura;
+        if (detalle.idDetalle != indice + 1 || !detalleCadenasTerminadas(detalle)) {
+            return ResultadoArchivoDetalles::RegistroInconsistente;
+        }
+        if (!soloActivos || !detalle.eliminado) resultados.push_back(detalle);
+    }
 
     return ResultadoArchivoDetalles::Correcto;
 }
@@ -410,6 +449,36 @@ ResultadoArchivoDetalles OperacionesOrdenes::buscarDetallesDeOrden(
             break;
         }
         resultados[cantidad++] = detalle;
+    }
+
+    return ResultadoArchivoDetalles::Correcto;
+}
+
+ResultadoArchivoDetalles OperacionesOrdenes::listarDetallesDeOrden(
+    int idOrden, std::vector<DetalleArchivo>& resultados) {
+    resultados.clear();
+    if (idOrden < 1) return ResultadoArchivoDetalles::ParametrosInvalidos;
+
+    ArchivoHeader header;
+    ResultadoArchivoDetalles resultado = leerHeaderDetalles(header);
+    if (resultado != ResultadoArchivoDetalles::Correcto) return resultado;
+
+    std::ifstream archivo(ARCHIVO_DETALLES, std::ios::in | std::ios::binary);
+    if (!archivo.is_open()) return ResultadoArchivoDetalles::ArchivoNoDisponible;
+    archivo.seekg(sizeof(ArchivoHeader), std::ios::beg);
+    if (!archivo) return ResultadoArchivoDetalles::ErrorLectura;
+
+    for (int indice = 0; indice < header.cantidadRegistros; ++indice) {
+        DetalleArchivo detalle{};
+        archivo.read(reinterpret_cast<char*>(&detalle), sizeof(DetalleArchivo));
+        if (!archivo) return ResultadoArchivoDetalles::ErrorLectura;
+        if (detalle.idDetalle != indice + 1 ||
+            !detalleCadenasTerminadas(detalle)) {
+            return ResultadoArchivoDetalles::RegistroInconsistente;
+        }
+        if (detalle.idOrden == idOrden && !detalle.eliminado) {
+            resultados.push_back(detalle);
+        }
     }
 
     return ResultadoArchivoDetalles::Correcto;
@@ -558,9 +627,10 @@ ResultadoArchivoDetalles OperacionesOrdenes::validarRestitucionStockOrden(
         }
 
         Repuesto repuesto;
-        resultado = buscarRepuestoPorID(detalle.idRepuesto, repuesto);
+        resultado = traducirResultado(OperacionesRepuesto::buscarPorId(
+            ARCHIVO_REPUESTOS, detalle.idRepuesto, repuesto));
         if (resultado != ResultadoArchivoDetalles::Correcto) return resultado;
-        if (repuesto.stock > std::numeric_limits<int>::max() - detalle.cantidad) {
+        if (repuesto.getStock() > std::numeric_limits<int>::max() - detalle.cantidad) {
             return ResultadoArchivoDetalles::RegistroInconsistente;
         }
     }
@@ -590,14 +660,14 @@ ResultadoArchivoDetalles OperacionesOrdenes::restituirStockOrden(
         if (detalle.idOrden == idOrden && !detalle.eliminado) {
             if (detalle.cantidad <= 0) return ResultadoArchivoDetalles::RegistroInconsistente;
             Repuesto repuesto;
-            resultado = buscarRepuestoPorID(detalle.idRepuesto, repuesto);
+            resultado = traducirResultado(OperacionesRepuesto::buscarPorId(
+                ARCHIVO_REPUESTOS, detalle.idRepuesto, repuesto));
             if (resultado != ResultadoArchivoDetalles::Correcto) return resultado;
-            if (repuesto.stock > std::numeric_limits<int>::max() - detalle.cantidad) {
+            if (repuesto.getStock() > std::numeric_limits<int>::max() - detalle.cantidad) {
                 return ResultadoArchivoDetalles::RegistroInconsistente;
             }
-            repuesto.stock += detalle.cantidad;
-            repuesto.fechaUltimaModificacion = std::time(nullptr);
-            resultado = guardarRepuesto(repuesto);
+            resultado = traducirResultado(OperacionesRepuesto::ajustarStockPorId(
+                ARCHIVO_REPUESTOS, detalle.idRepuesto, detalle.cantidad));
             if (resultado != ResultadoArchivoDetalles::Correcto) return resultado;
         }
     }
@@ -674,15 +744,18 @@ ResultadoArchivoDetalles OperacionesOrdenes::abrirOrden(
     Vehiculo vehiculo;
     Mecanico mecanico;
 
-    ResultadoArchivoDetalles resultado = buscarVehiculoPorID(idVehiculo, vehiculo);
+    ResultadoArchivoDetalles resultado = traducirResultado(
+        OperacionesVehiculo::buscarPorId(ARCHIVO_VEHICULOS, idVehiculo, vehiculo));
     if (resultado != ResultadoArchivoDetalles::Correcto) return resultado;
-    resultado = buscarMecanicoPorID(idMecanico, mecanico);
+    resultado = traducirResultado(
+        OperacionesMecanico::buscarPorId(ARCHIVO_MECANICOS, idMecanico, mecanico));
     if (resultado != ResultadoArchivoDetalles::Correcto) return resultado;
 
     if (descripcionFalla == nullptr ||
         std::memchr(descripcionFalla, '\0', sizeof(nuevaO.descripcionFalla)) == nullptr ||
         descripcionFalla[0] == '\0' || fechaActual == nullptr ||
-        !fechaValida(fechaActual) || kilometrajeIngreso < vehiculo.kilometraje) {
+        !Validaciones::fechaValida(fechaActual) ||
+        kilometrajeIngreso < vehiculo.getKilometraje()) {
         return ResultadoArchivoDetalles::ParametrosInvalidos;
     }
 
@@ -705,14 +778,19 @@ ResultadoArchivoDetalles OperacionesOrdenes::abrirOrden(
     std::strcpy(nuevaO.estado, "Abierta");
     nuevaO.manoObra = 0.0f;
 
-    Vehiculo vehiculoAnterior = vehiculo;
-    vehiculo.kilometraje = kilometrajeIngreso;
-    resultado = guardarVehiculo(vehiculo);
+    const Vehiculo vehiculoAnterior = vehiculo;
+    if (!vehiculo.setKilometraje(kilometrajeIngreso)) {
+        return ResultadoArchivoDetalles::ParametrosInvalidos;
+    }
+    resultado = traducirResultado(OperacionesVehiculo::actualizarVehiculo(
+        ARCHIVO_VEHICULOS, idVehiculo, vehiculo));
     if (resultado != ResultadoArchivoDetalles::Correcto) return resultado;
 
     resultado = agregarOrden(nuevaO);
     if (resultado != ResultadoArchivoDetalles::Correcto) {
-        ResultadoArchivoDetalles resultadoRestauracion = guardarVehiculo(vehiculoAnterior);
+        ResultadoArchivoDetalles resultadoRestauracion = traducirResultado(
+            OperacionesVehiculo::actualizarVehiculo(
+                ARCHIVO_VEHICULOS, idVehiculo, vehiculoAnterior));
         if (resultadoRestauracion != ResultadoArchivoDetalles::Correcto) {
             return resultadoRestauracion;
         }
@@ -733,8 +811,9 @@ bool OperacionesOrdenes::agregarRepuestoAOrden(
     }
 
     Repuesto repuesto;
-    if (buscarRepuestoPorID(idRepuesto, repuesto) != ResultadoArchivoDetalles::Correcto ||
-        repuesto.stock < cantidad) {
+    if (OperacionesRepuesto::buscarPorId(
+            ARCHIVO_REPUESTOS, idRepuesto, repuesto) != ResultadoPersistencia::Correcto ||
+        repuesto.getStock() < cantidad) {
         return false;
     }
 
@@ -748,17 +827,17 @@ bool OperacionesOrdenes::agregarRepuestoAOrden(
     } else if (resultado == ResultadoArchivoDetalles::RegistroNoEncontrado) {
         DetalleArchivo nuevo = {};
         nuevo.idOrden = idOrden;
-        nuevo.idRepuesto = repuesto.id;
-        std::strcpy(nuevo.codigoRepuesto, repuesto.codigo);
-        std::strcpy(nuevo.nombreRepuesto, repuesto.nombre);
-        nuevo.precioUnitario = repuesto.precio;
+        nuevo.idRepuesto = repuesto.getId();
+        std::strcpy(nuevo.codigoRepuesto, repuesto.getCodigo());
+        std::strcpy(nuevo.nombreRepuesto, repuesto.getNombre());
+        nuevo.precioUnitario = repuesto.getPrecio();
         nuevo.cantidad = cantidad;
         resultado = crearDetalleArchivo(nuevo);
     }
 
     if (resultado != ResultadoArchivoDetalles::Correcto) return false;
-    repuesto.stock -= cantidad;
-    return guardarRepuesto(repuesto) == ResultadoArchivoDetalles::Correcto;
+    return OperacionesRepuesto::ajustarStockPorId(
+        ARCHIVO_REPUESTOS, idRepuesto, -cantidad) == ResultadoPersistencia::Correcto;
 }
 
 bool OperacionesOrdenes::quitarRepuestoDeOrden(
@@ -777,9 +856,10 @@ bool OperacionesOrdenes::quitarRepuestoDeOrden(
     }
 
     Repuesto repuesto;
-    if (buscarRepuestoPorID(idRepuesto, repuesto) != ResultadoArchivoDetalles::Correcto ||
+    if (OperacionesRepuesto::buscarPorId(
+            ARCHIVO_REPUESTOS, idRepuesto, repuesto) != ResultadoPersistencia::Correcto ||
         detalle.cantidad <= 0 ||
-        repuesto.stock > std::numeric_limits<int>::max() - detalle.cantidad) {
+        repuesto.getStock() > std::numeric_limits<int>::max() - detalle.cantidad) {
         return false;
     }
 
@@ -789,8 +869,8 @@ bool OperacionesOrdenes::quitarRepuestoDeOrden(
         return false;
     }
 
-    repuesto.stock += detalle.cantidad;
-    return guardarRepuesto(repuesto) == ResultadoArchivoDetalles::Correcto;
+    return OperacionesRepuesto::ajustarStockPorId(
+        ARCHIVO_REPUESTOS, idRepuesto, detalle.cantidad) == ResultadoPersistencia::Correcto;
 }
 
 bool OperacionesOrdenes::cerrarOrden(
@@ -799,7 +879,7 @@ bool OperacionesOrdenes::cerrarOrden(
     OrdenServicio orden;
     if (buscarOrdenPorID(idOrden, orden) != ResultadoArchivoDetalles::Correcto ||
         std::strcmp(orden.estado, "Abierta") != 0 || manoObra < 0.0f ||
-        fechaActual == nullptr || !fechaValida(fechaActual)) {
+        fechaActual == nullptr || !Validaciones::fechaValida(fechaActual)) {
         return false;
     }
 

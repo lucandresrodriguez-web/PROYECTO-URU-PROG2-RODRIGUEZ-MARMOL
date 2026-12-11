@@ -12,7 +12,7 @@
 
 ```text
 SistemaTaller/
-├── Datos/                 # Archivos binarios persistentes (.bin)
+├── datos/                 # Archivos binarios persistentes (.bin)
 │   ├── taller.bin
 │   ├── vehiculos.bin
 │   ├── mecanicos.bin
@@ -303,6 +303,8 @@ inline bool detalleCadenasTerminadas(const DetalleArchivo& detalle);
 ### Clase `OperacionesOrdenes.hpp y cpp`
 ```cpp
 static ResultadoArchivoDetalles leerHeaderOrdenes(ArchivoHeader& header);
+static ResultadoArchivoDetalles listarOrdenes(
+    std::vector<OrdenServicio>& resultados, bool soloActivas = true);
 static ResultadoArchivoDetalles buscarOrdenPorID(
     int id, OrdenServicio& orden, bool incluirEliminado = false);
 static ResultadoArchivoDetalles guardarOrden(const OrdenServicio& orden);
@@ -313,9 +315,13 @@ static ResultadoArchivoDetalles contarOrdenesAbiertasMecanico(
     int idMecanico, int& cantidad);
 
 static ResultadoArchivoDetalles leerHeaderDetalles(ArchivoHeader& header);
+static ResultadoArchivoDetalles listarDetalles(
+    std::vector<DetalleArchivo>& resultados, bool soloActivos = true);
 static ResultadoArchivoDetalles actualizarHeaderDetalles(const ArchivoHeader& header);
 static ResultadoArchivoDetalles crearDetalleArchivo(DetalleArchivo& detalle);
 static ResultadoArchivoDetalles leerDetallePorID(int id, DetalleArchivo& detalle);
+static ResultadoArchivoDetalles listarDetallesDeOrden(
+    int idOrden, std::vector<DetalleArchivo>& resultados);
 static ResultadoArchivoDetalles buscarDetallesDeOrden(
     int idOrden, DetalleArchivo* resultados, std::size_t capacidad,
     std::size_t& cantidad, bool& hayMas);
@@ -345,6 +351,23 @@ static ResultadoArchivoDetalles calcularTotalOrden(
 ```
 
 ### 5. Interfaz
+
+La clase `Interfaz` concentra la captura inicial del taller y la navegacion de los
+menus de vehiculos, mecanicos, repuestos, ordenes, reportes y mantenimiento.
+Sus pantallas llaman a las clases `Operaciones*` para leer o modificar datos; no
+implementan persistencia binaria directamente. `main.cpp` carga el taller y
+delega el ciclo principal a `Interfaz::iniciar`.
+
+La API publica de navegacion es:
+
+```cpp
+static bool capturarDatosTaller(
+    char* nombre, std::size_t capacidadNombre,
+    char* rif, std::size_t capacidadRif,
+    char* direccion, std::size_t capacidadDireccion,
+    char* telefono, std::size_t capacidadTelefono);
+static void iniciar(SistemaTaller* sistema, const char* nombreTaller);
+```
 
 ### 6. Utilidades
 

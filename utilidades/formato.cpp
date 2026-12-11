@@ -1,4 +1,4 @@
-#include "Formatos.hpp"
+#include "formato.hpp"
 
 #include <cctype>
 #include <cstdio>
@@ -111,7 +111,7 @@ void Formatos::imprimirColumna(std::ostream& out, const char* texto, int ancho) 
     out << std::left << std::setw(ancho) << seguro;
 }
 
-void Formatos::imprimirColumnaEntero(std::ostream& out, int valor, int ancho) {
+void Formatos::imprimirColumnaEntera(std::ostream& out, int valor, int ancho) {
     if (ancho <= 0) {
         return;
     }
