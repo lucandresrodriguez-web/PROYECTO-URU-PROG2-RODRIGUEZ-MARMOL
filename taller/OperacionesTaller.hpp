@@ -4,7 +4,7 @@
 #include <ctime>
 
 #include "../persistencia/Persistencia.hpp"
-#include "Taller.cpp"
+#include "Taller.hpp"
 
 class OperacionesTaller {
 public:

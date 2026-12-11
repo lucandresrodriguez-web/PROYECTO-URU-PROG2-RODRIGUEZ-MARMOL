@@ -12,7 +12,7 @@
 
 ```text
 SistemaTaller/
-├── Datos/                 # Archivos binarios persistentes (.bin)
+├── datos/                 # Archivos binarios persistentes (.bin)
 │   ├── taller.bin
 │   ├── vehiculos.bin
 │   ├── mecanicos.bin
@@ -20,6 +20,8 @@ SistemaTaller/
 │   ├── ordenes.bin
 │   └── detalles.bin
 ├── interfaz/              # Menús de consola, captura de entradas y vistas formateadas
+│   ├── interfaz.cpp
+│   └── interfaz.hpp
 ├── mecanicos/             # Entidad Mecanico, especialidades y control de carga
 │   ├── mecanicos.hpp
 │   ├── mecanicos.cpp
@@ -30,6 +32,7 @@ SistemaTaller/
 │   ├── OperacionesOrdenes.hpp
 │   └── OperacionesOrdenes.cpp
 ├── persistencia/          # Motor genérico de lectura/escritura binaria y encabezados
+│   ├── ResultadoArchivoDetalles.hpp
 │   └── Persistenica.hpp
 ├── pruebas/               # Pruebas de módulos, validaciones y compatibilidad binaria
 ├── repuestos/             # Entidad Repuesto, inventario, precios y stock mínimo
@@ -73,6 +76,35 @@ SistemaTaller/
 
 ## Instrucciones de compilacion (make, make clean) y ejecucion:
 
+### ¿Qué es el `Makefile`?
+El `Makefile` es el archivo de automatización de compilación del proyecto. Define las reglas que utiliza `mingw32-make` (o `make`) para:
+
+* Compilar cada archivo fuente `.cpp` con el estándar C++17 (`g++ -std=c++17`) y las rutas de cabecera del proyecto (`-I.`).
+* Guardar los archivos objeto intermedios (`.o`) y dependencias (`.d`) dentro de la carpeta `build/`, evitando recompilar archivos que no han cambiado.
+* Enlazar todos los objetos en un único ejecutable (`sistema_taller.exe` en Windows).
+* Automatizar tareas frecuentes como limpiar archivos generados (`clean`), recompilar desde cero (`rebuild`) o ejecutar el programa (`run`).
+
+---
+
+### Requisitos previos
+* Tener **MinGW-w64** (con `g++` y `mingw32-make`) instalado y agregado al `PATH` de Windows.
+* Abrir una terminal (como PowerShell en Visual Studio Code) ubicada en la carpeta raíz del proyecto (`FASE 3`), donde se encuentran `main.cpp`, el `Makefile` y la carpeta `datos/`.
+
+---
+
+### Pasos para compilar y ejecutar
+
+1. **Verificar las herramientas disponibles**
+   ```powershell
+   g++ --version
+   mingw32-make --version
+
+2. **Compilacion desde powershell**
+   mingw32-make
+
+3. **Ejecucion del sistema**
+    .\sistema_taller.exe
+
 ## Firmas publicas de cada clase y modulo de operaciones:
 
 ### 1. Vehiculos
@@ -102,6 +134,14 @@ bool estaCompleto() const;
 static constexpr size_t tamanoBytes();
 
 void setId(int nuevoId);
+bool setMarca(const char* nuevaMarca);
+bool setModelo(const char* nuevoModelo);
+bool setAnio(int nuevoAnio);
+bool setKilometraje(int nuevoKilometraje);
+bool setNombrePropietario(const char* nuevoNombre);
+bool setCedulaPropietario(const char* nuevaCedula);
+bool setTelefonoPropietario(const char* nuevoTelefono);
+bool setFechaRegistro(const char* fecha);
 void setEliminado(bool estado);
 void setFechaCreacion(time_t fecha);
 void setFechaUltimaModificacion(time_t fecha);
@@ -303,6 +343,8 @@ inline bool detalleCadenasTerminadas(const DetalleArchivo& detalle);
 ### Clase `OperacionesOrdenes.hpp y cpp`
 ```cpp
 static ResultadoArchivoDetalles leerHeaderOrdenes(ArchivoHeader& header);
+static ResultadoArchivoDetalles listarOrdenes(
+    std::vector<OrdenServicio>& resultados, bool soloActivas = true);
 static ResultadoArchivoDetalles buscarOrdenPorID(
     int id, OrdenServicio& orden, bool incluirEliminado = false);
 static ResultadoArchivoDetalles guardarOrden(const OrdenServicio& orden);
@@ -313,12 +355,19 @@ static ResultadoArchivoDetalles contarOrdenesAbiertasMecanico(
     int idMecanico, int& cantidad);
 
 static ResultadoArchivoDetalles leerHeaderDetalles(ArchivoHeader& header);
+static ResultadoArchivoDetalles listarDetalles(
+    std::vector<DetalleArchivo>& resultados, bool soloActivos = true);
 static ResultadoArchivoDetalles actualizarHeaderDetalles(const ArchivoHeader& header);
 static ResultadoArchivoDetalles crearDetalleArchivo(DetalleArchivo& detalle);
 static ResultadoArchivoDetalles leerDetallePorID(int id, DetalleArchivo& detalle);
 static ResultadoArchivoDetalles buscarDetallesDeOrden(
-    int idOrden, DetalleArchivo* resultados, std::size_t capacidad,
-    std::size_t& cantidad, bool& hayMas);
+    int idOrden,
+    DetalleArchivo* resultados,
+    std::size_t capacidad,
+    std::size_t& cantidad,
+    bool& hayMas);
+static ResultadoArchivoDetalles listarDetallesDeOrden(
+    int idOrden, std::vector<DetalleArchivo>& resultados);
 static ResultadoArchivoDetalles buscarDetalleOrdenRepuesto(
     int idOrden, int idRepuesto, DetalleArchivo& encontrado);
 static ResultadoArchivoDetalles contarDetallesDeOrden(int idOrden, std::size_t& cantidad);
@@ -330,8 +379,13 @@ static ResultadoArchivoDetalles validarRestitucionStockOrden(SistemaTaller* s, i
 static ResultadoArchivoDetalles restituirStockOrden(SistemaTaller* s, int idOrden);
 
 static ResultadoArchivoDetalles abrirOrden(
-    SistemaTaller* s, int idVehiculo, int idMecanico, const char* descripcionFalla,
-    int kilometrajeIngreso, const char* fechaActual, int& idOrdenCreada);
+    SistemaTaller* s,
+    int idVehiculo,
+    int idMecanico,
+    const char* descripcionFalla,
+    int kilometrajeIngreso,
+    const char* fechaActual,
+    int& idOrdenCreada);
 
 static bool agregarRepuestoAOrden(
     SistemaTaller* s, int idOrden, int idRepuesto, int cantidad);
@@ -345,6 +399,28 @@ static ResultadoArchivoDetalles calcularTotalOrden(
 ```
 
 ### 5. Interfaz
+
+#### Clase `interfaz.hpp y cpp`
+```cpp
+static bool capturarDatosTaller(
+    char* nombre,
+    std::size_t capacidadNombre,
+    char* rif,
+    std::size_t capacidadRif,
+    char* direccion,
+    std::size_t capacidadDireccion,
+    char* telefono,
+    std::size_t capacidadTelefono);
+
+static void iniciar(SistemaTaller* sistema, const char* nombreTaller);
+
+static void menuVehiculos(SistemaTaller* sistema);
+static void menuMecanicos(SistemaTaller* sistema);
+static void menuRepuestos(SistemaTaller* sistema);
+static void menuOrdenes(SistemaTaller* sistema);
+static void menuReportes(SistemaTaller* sistema);
+static void menuMantenimiento(SistemaTaller* sistema);
+```
 
 ### 6. Utilidades
 
@@ -431,6 +507,20 @@ static ResultadoPersistencia leerRegistroUnico(const char* ruta, Registro& regis
 template <typename Registro>
 static ResultadoPersistencia escribirRegistroUnico(const char* ruta, const Registro& registro);
 ```
+#### Clase `ResultadoArchivoDetalles.hpp`
+```cpp
+enum class ResultadoArchivoDetalles {
+    Correcto,
+    ArchivoNoDisponible,
+    EncabezadoInvalido,
+    IdInvalido,
+    ParametrosInvalidos,
+    RegistroInconsistente,
+    RegistroNoEncontrado,
+    ErrorLectura,
+    ErrorEscritura
+};
+```
 
 ### 8. Taller
 
@@ -480,6 +570,9 @@ Taller();
 ```
 
 ## La interfaz minima que exige `GestorArchivos` a todo T, y porque cada metodo es necesario
+
+`GestorArchivos` no exige métodos miembro específicos a un tipo `T` (`Registro`), sino propiedades de memoria y diseño binario: que cumpla `std::is_trivially_copyable<T>::value` para realizar E/S directa byte a byte sin riesgo de corromper estructuras no triviales, que tenga tamaño fijo (`sizeof(T)`) para calcular desplazamientos y validar la longitud del archivo tras el `ArchivoHeader`, y que coloque su campo `int` de ID al inicio del layout (`offset 0`), ya que `leerRegistroPorIndice`, `anexarRegistro` y `sobrescribirRegistroPorIndice` leen o escriben ese identificador mediante `std::memcpy` sobre los primeros `sizeof(int)` bytes.
+
 
 ## Donde viven las reglas de las lineas de la orden y porque?
 

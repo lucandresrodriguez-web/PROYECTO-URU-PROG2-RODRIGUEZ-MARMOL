@@ -25,7 +25,7 @@ public:
     Vehiculo();
     Vehiculo(const char* placa, const char* marca, const char* modelo, int anio, int kilometraje, const char* nombrePropietario, const char*cedulaPropietario, const char* telefonoPropietario, const char* fechaRegistro = "");
 
-    int getID() const;
+    int getId() const;
     const char* getPlaca() const;
     const char* getMarca() const;
     const char* getModelo() const;
@@ -43,13 +43,23 @@ public:
     static constexpr size_t tamanoBytes() { return sizeof(Vehiculo); }
 
     void setId(int nuevoId);
+    bool setMarca(const char* nuevaMarca);
+    bool setModelo(const char* nuevoModelo);
+    bool setAnio(int nuevoAnio);
+    bool setKilometraje(int nuevoKilometraje);
+    bool setNombrePropietario(const char* nuevoNombre);
+    bool setCedulaPropietario(const char* nuevaCedula);
+    bool setTelefonoPropietario(const char* nuevoTelefono);
+    bool setFechaRegistro(const char* fecha);
     void setEliminado(bool estado);
     void setFechaCreacion(time_t fecha);
     void setFechaUltimaModificacion(time_t fecha);
 };
 
-static_assert(sizeof(Vehiculo) == 288,
+static_assert(sizeof(Vehiculo) == 296,
               "Tamanio de vehiculo del proyecto 2");
+static_assert(std::is_standard_layout<Vehiculo>::value,
+              "Vehiculo debe conservar un layout estandar");
 static_assert(std::is_trivially_copyable<Vehiculo>::value,
             "Vehiculo debe poder escribirse byte a byte");
 

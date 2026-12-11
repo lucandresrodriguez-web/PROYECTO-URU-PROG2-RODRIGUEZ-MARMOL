@@ -33,7 +33,7 @@ ResultadoPersistencia OperacionesTaller::guardarTaller(
                 ? ahora
                 : datosTaller.getFechaUltimaModificacion();
         aGuardar.establecerFechasCreacionModificacion(creacion, mod);
-    } else if (ahora != static_cast<std::time_t(-1)) {
+    } else if (ahora != static_cast<std::time_t>(-1)) {
         const std::time_t creacion =
             (datosTaller.getFechaCreacion() != 0) ? datosTaller.getFechaCreacion() : ahora;
         aGuardar.establecerFechasCreacionModificacion(creacion, ahora);

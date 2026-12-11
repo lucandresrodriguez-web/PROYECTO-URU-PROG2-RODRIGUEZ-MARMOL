@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "../persistencia/Persistencia.hpp"
-#include "vehiculo.cpp"
+#include "vehiculos.hpp"
 
 class OperacionesVehiculo {
 public:

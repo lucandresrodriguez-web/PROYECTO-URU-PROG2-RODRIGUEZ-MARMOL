@@ -1,4 +1,4 @@
-#include "OperacionesRepuesto.hpp"
+#include "OperacionesRepuestos.hpp"
 #include "../utilidades/validaciones.hpp"
 
 #include <cctype>

@@ -1,5 +1,8 @@
 #include "vehiculos.hpp"
 
+#include "../utilidades/formato.hpp"
+#include "../utilidades/validaciones.hpp"
+
 #include <cctype>
 #include <cstring>
 
@@ -44,7 +47,7 @@ Vehiculo::Vehiculo(const char* placaArg,
     if (placaArg != nullptr && Validaciones::placaValida(placaArg) &&
         std::strlen(placaArg) < sizeof(placa)) {
         copiarCadenaSegura(placa, sizeof(placa), placaArg);
-        Validaciones::convertirAMayusculas(placa);
+        Formatos::convertirAMayusculas(placa);
     }
 
     setMarca(marcaArg);

@@ -1,5 +1,5 @@
 #include "taller.hpp"
-#include "../utilidades/validaciones.cpp"
+#include "../utilidades/validaciones.hpp"
 
 #include <cctype>
 #include <cstring>
@@ -33,7 +33,7 @@ bool rifBasicoValido(const char* rif) {
     }
     const char letra = static_cast<char>(
         std::toupper(static_cast<unsigned char>(rif[0])));
-    if (letra = 'J' && letra != 'G' && letra != 'V' && letra != 'E' && letra != 'P') {
+    if (letra != 'J' && letra != 'G' && letra != 'V' && letra != 'E' && letra != 'P') {
         return false;
     }
     std::size_t idx = 1;
@@ -145,12 +145,12 @@ bool Taller::setTelefono(const char* valor) {
     return true;
 }
 
-void Taller::establecerFechasCreacionModificacion(std::time_t, std::time_t modificacion) {
+void Taller::establecerFechasCreacionModificacion(std::time_t creacion, std::time_t modificacion) {
     fechaCreacion = creacion;
     fechaUltimaModificacion = modificacion;
 }
 
-void Taller::actualizarFechaModificacion(std::time_t, std::time_t fecha) {
+void Taller::actualizarFechaModificacion(std::time_t fecha) {
     if (fecha != static_cast<std::time_t>(-1)) {
         fechaUltimaModificacion = fecha;
         if (fechaCreacion == 0) {

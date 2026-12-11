@@ -34,11 +34,11 @@ const char* obtenerPlacaVehiculo(const Vehiculo& v) {
 }
 
 bool vehiculoEstaActivo(const Vehiculo& v) {
-    return v.estaActivo();
+    return !v.isEliminado();
 }
 
 void establecerEstadoActivoVehiculo(Vehiculo& v, bool activo) {
-    v.setActivo(activo);
+    v.setEliminado(!activo);
 }
 
 void asignarIdInternoVehiculo(Vehiculo& v, int id) {
